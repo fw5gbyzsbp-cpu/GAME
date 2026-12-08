@@ -102,11 +102,12 @@ const Weather = {
   draw(ctx) {
     const R = Render, W = R.w, H = R.h, G = Game;
     // yağmur tonu
-    if (this.rain > 0) {
+    const is3d = View3D.active;
+    if (this.rain > 0 && !is3d) {
       ctx.fillStyle = `rgba(30,50,80,${0.22 * this.rain})`;
       ctx.fillRect(0, 0, W, H);
     }
-    if (this.dark > 0.01) this.drawNight(ctx, W, H, G);
+    if (this.dark > 0.01 && !is3d) this.drawNight(ctx, W, H, G);
     if (this.rain > 0) {
       ctx.strokeStyle = `rgba(180,210,255,${0.35 + 0.2 * this.rain})`;
       ctx.lineWidth = 1.2;

@@ -7,6 +7,7 @@
   Sprites.build();
   Render.init(canvas);
   Game.init();
+  View3D.init();
   Input.init(canvas);
   UI.init();
 

@@ -42,7 +42,7 @@ const FX = {
     if (opt.minor && this.texts.length > 35) return;
     if (this.texts.length >= this.MAX_TEXTS) this.texts.shift();
     const life = opt.big ? 1.6 : 1.05;
-    this.texts.push({ x, y, str, color, size, life, max: life, vy: opt.big ? -45 : -70, big: !!opt.big });
+    this.texts.push({ x, y, y0: y, str, color, size, life, max: life, vy: opt.big ? -45 : -70, big: !!opt.big });
   },
 
   shake(a) { this.trauma = Math.min(1, this.trauma + a); },
@@ -87,6 +87,48 @@ const FX = {
       ts[w++] = t;
     }
     ts.length = w;
+  },
+
+  // 3D modda: partiküller yerden biraz yukarıda, yazılar yükselerek ekrana izdüşürülür
+  draw3D(ctx, P) {
+    for (const p of this.parts) {
+      const q = P(p.x, p.kind === 'ring' ? 3 : 18, p.y);
+      if (!q) continue;
+      const [x, y, k] = q;
+      const a = clamp(p.life / p.max, 0, 1);
+      ctx.globalAlpha = a;
+      if (p.kind === 'ring') {
+        const r = p.size * (0.3 + (1 - a) * 0.9);
+        ctx.strokeStyle = p.color; ctx.lineWidth = (4 * a + 1) * Math.min(1.5, k * 1.5);
+        ctx.beginPath(); ctx.ellipse(x, y, r * k, r * k * 0.45, 0, 0, TAU); ctx.stroke();
+        continue;
+      }
+      const s = Math.max(1, p.size * k * (p.kind === 'coin' ? 1.4 : 1.2));
+      ctx.fillStyle = p.color;
+      if (p.kind === 'coin' || p.kind === 'spark') { ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fill(); }
+      else if (p.kind === 'suck') {
+        ctx.strokeStyle = p.color; ctx.lineWidth = 2;
+        const q2 = P(p.x - p.vx * 0.04, 18, p.y - p.vy * 0.04);
+        if (q2) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(q2[0], q2[1]); ctx.stroke(); }
+      } else { ctx.beginPath(); ctx.arc(x, y, s * 0.6, 0, TAU); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    for (const t of this.texts) {
+      const q = P(t.x, 55 + (t.y0 - t.y), t.y0);
+      if (!q) continue;
+      const age = t.max - t.life;
+      const pop = age < 0.15 ? 1 + 0.5 * (1 - age / 0.15) : 1;
+      const size = t.size * pop * clamp(q[2] * 1.7, 0.55, 1.5);
+      ctx.globalAlpha = clamp(t.life / 0.35, 0, 1);
+      ctx.font = `900 ${size}px "Segoe UI", system-ui, sans-serif`;
+      ctx.lineWidth = t.big ? 6 : 4;
+      ctx.strokeStyle = 'rgba(10,15,20,.8)';
+      ctx.strokeText(t.str, q[0], q[1]);
+      ctx.fillStyle = t.color;
+      ctx.fillText(t.str, q[0], q[1]);
+    }
+    ctx.globalAlpha = 1;
   },
 
   draw(ctx) {

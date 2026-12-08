@@ -6,7 +6,9 @@ html, body {
   user-select: none; -webkit-user-select: none;
 }
 button { font-family: inherit; }
-canvas#game { position: fixed; inset: 0; display: block; touch-action: none; cursor: crosshair; }
+canvas#game { position: fixed; inset: 0; display: block; touch-action: none; cursor: crosshair; z-index: 1; }
+canvas#gl { position: fixed; inset: 0; display: block; z-index: 0; pointer-events: none; }
+body.is3d canvas#game { background: transparent; }
 .hidden { display: none !important; }
 
 /* ---------- HUD ---------- */

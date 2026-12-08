@@ -544,7 +544,15 @@ const Game = {
     else {
       Sfx.engine(false, 0, 0);
       let tvx = 0, tvy = 0;
-      if (Input.keyMode) {
+      const tank = Input.keyMode && View3D.active;
+      if (tank) {
+        // 3D'de klavye: W/S ileri-geri, A/D dön
+        const K = Input.keys, bs = p.boostT > 0 ? BOOST.mult : 1;
+        const fwd = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 0.6 : 0);
+        const turn = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0);
+        p.angle += turn * 3.3 * dt;
+        tvx = Math.cos(p.angle) * fwd * st.speed * bs; tvy = Math.sin(p.angle) * fwd * st.speed * bs;
+      } else if (Input.keyMode) {
         const [dx, dy] = Input.keyDir();
         const bs = p.boostT > 0 ? BOOST.mult : 1;
         tvx = dx * st.speed * bs; tvy = dy * st.speed * bs;
@@ -563,7 +571,7 @@ const Game = {
       const sp = Math.hypot(p.vx, p.vy);
       p.moving = sp > 25;
       if (p.moving) {
-        p.angle = lerpAngle(p.angle, Math.atan2(p.vy, p.vx), 1 - Math.exp(-dt * 14));
+        if (!tank) p.angle = lerpAngle(p.angle, Math.atan2(p.vy, p.vx), 1 - Math.exp(-dt * 14));
         p.step += (dt * sp) / 11;
         if (Math.random() < (dt * sp) / 45) {
           FX.burst(p.x - Math.cos(p.angle) * 12, p.y - Math.sin(p.angle) * 12 + 8, 'rgba(255,255,255,.35)', 1, 30, 4, { life: 0.4 });

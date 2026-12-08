@@ -26,7 +26,7 @@ const UI = {
 
   init() {
     const ids = ['money', 'mps', 'bagBox', 'bagText', 'bagFill', 'bagValue', 'gp', 'combo', 'comboMult', 'comboCount', 'comboFill',
-      'shop', 'shopBody', 'tabs', 'btnShop', 'btnSound', 'btnHelp', 'btnClose', 'toast', 'modal', 'modalText', 'modalYes', 'modalNo'];
+      'shop', 'shopBody', 'tabs', 'btnShop', 'btnView', 'btnSound', 'btnHelp', 'btnClose', 'toast', 'modal', 'modalText', 'modalYes', 'modalNo'];
     for (const id of ids) this.el[id] = document.getElementById(id);
     const E = this.el;
     this.achSeen = Game.S.ach.length;
@@ -70,6 +70,7 @@ const UI = {
     E.btnClose.addEventListener('click', () => this.setOpen(false));
     E.btnSound.addEventListener('click', () => this.toggleSound());
     E.btnHelp.addEventListener('click', () => this.showHelp());
+    E.btnView.addEventListener('click', () => { Sfx.init(); View3D.cycle(); });
     document.getElementById('mSkip').addEventListener('click', () => { Sfx.init(); Missions.reroll(); });
     E.modalNo.addEventListener('click', () => this.closeModal());
     E.modalYes.addEventListener('click', () => { const f = this.modalYes; this.closeModal(); if (f) f(); });
@@ -132,7 +133,8 @@ const UI = {
   showHelp() {
     this.confirm(`<h3>♻️ Nasıl Oynanır?</h3>
       <ul>
-        <li><b>Fare / dokunma</b> ile karakteri yönlendir, ya da <b>WASD / ok tuşları</b> ile yürü.</li>
+        <li>🎥 <b>V</b> (ya da 🎥 düğmesi): kamera değiştir: <b>3. şahıs → 1. şahıs → 2D üstten</b>. Fare tekerleği yakınlaştırır.</li>
+        <li><b>Fare / dokunma</b>: zemindeki noktayı göster, karakter oraya gider. <b>WASD</b>: 3D'de W/S ileri-geri, A/D dön.</li>
         <li>🚛 <b>Kamyon sürerken:</b> fare ile direksiyon, ya da W/S gaz-fren, A/D direksiyon. <b>Space</b>: korna!</li>
         <li>🏭 Kamyonu aldıktan sonra <b>Tesisim</b> sekmesinden arsa al, binalar ve kamyon garajı kur.</li>
         <li>Toplama alanındaki çöpler otomatik toplanır. Çöpe <b>tıklayarak</b> anında kapabilirsin.</li>

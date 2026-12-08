@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Çöp Avcısı — Geri Dönüşüm</title>
-  <meta name="claude:search" content="Üstten görünümlü 2D çöp toplama ve geri dönüşüm incremental oyunu. Oyuncu önce el arabasıyla yürüyerek, sonra sürülebilir bir çöp kamyonuyla çöp toplar, istasyonda satar, kendi geri dönüşüm tesisini inşa eder, trafikten kaçar, turbo pedleri ve süreli görevlerle uğraşır, gece-gündüz döngüsü ve yağmurlu havada farlarla sürüş yapar, başarım rozetleri toplar, kamyonunu boyar, yeni bölgeler açar ve prestij yapar. Canlı renkli vektörel canvas grafikleri, combo çarpanları, partiküller ve sentezlenmiş sesler. Idle / clicker / active collector türünde bir oyun.">
+  <meta name="claude:search" content="3D (3. ve 1. şahıs kamera) ya da üstten 2D görünümlü çöp toplama ve geri dönüşüm incremental oyunu. Oyuncu önce el arabasıyla yürüyerek, sonra sürülebilir bir çöp kamyonuyla çöp toplar, istasyonda satar, kendi geri dönüşüm tesisini inşa eder, trafikten kaçar, turbo pedleri ve süreli görevlerle uğraşır, gece-gündüz döngüsü ve yağmurlu havada farlarla sürüş yapar, başarım rozetleri toplar, kamyonunu boyar, yeni bölgeler açar ve prestij yapar. Canlı renkli vektörel canvas grafikleri, combo çarpanları, partiküller ve sentezlenmiş sesler. Idle / clicker / active collector türünde bir oyun.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -40,6 +40,7 @@
 
   <div id="toolbar">
     <button id="btnShop" title="Mağaza (E)">🛒</button>
+    <button id="btnView" title="Kamera (V)">🎥</button>
     <button id="btnSound" title="Ses (M)">🔊</button>
     <button id="btnHelp" title="Nasıl oynanır?">❔</button>
   </div>
@@ -74,6 +75,7 @@
     </div>
   </div>
 
+  <script src="js/lib/three.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/audio.js"></script>
@@ -87,6 +89,7 @@
   <script src="js/weather.js"></script>
   <script src="js/achievements.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/view3d.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
 </body>

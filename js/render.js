@@ -24,7 +24,7 @@ const Render = {
     this.viewW = this.w / this.scale; this.viewH = this.h / this.scale;
   },
 
-  screenToWorld(sx, sy) { return [sx / this.scale + this.cam.x, sy / this.scale + this.cam.y]; },
+  screenToWorld(sx, sy) { if (View3D.active) return View3D.pick(sx, sy); return [sx / this.scale + this.cam.x, sy / this.scale + this.cam.y]; },
   worldToScreen(x, y) { return [(x - this.cam.x) * this.scale, (y - this.cam.y) * this.scale]; },
 
   updateCamera(dt, snap = false) {
@@ -42,6 +42,15 @@ const Render = {
   draw() {
     const ctx = this.ctx, G = Game, t = G.time;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (View3D.active) {
+      View3D.render();
+      ctx.clearRect(0, 0, this.w, this.h);
+      FX.draw3D(ctx, (x, h, y) => View3D.project(x, h, y));
+      Weather.draw(ctx);
+      this.drawMinimap(ctx);
+      if (G.fade > 0) { ctx.fillStyle = `rgba(8,12,16,${G.fade})`; ctx.fillRect(0, 0, this.w, this.h); }
+      return;
+    }
     ctx.fillStyle = G.zone.edge;
     ctx.fillRect(0, 0, this.w, this.h);
 
@@ -684,7 +693,12 @@ const Render = {
     ctx.fillStyle = '#ff9f1c'; circle(ctx, x + G.player.x * k, y + G.player.y * k, 3.5); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1;
-    ctx.strokeRect(x + this.cam.x * k, y + this.cam.y * k, this.viewW * k, this.viewH * k);
+    if (View3D.active) {
+      const px = x + G.player.x * k, py = y + G.player.y * k, a = View3D.yaw;
+      ctx.beginPath(); ctx.moveTo(px, py);
+      ctx.arc(px, py, 26, a - 0.5, a + 0.5); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill(); ctx.stroke();
+    } else ctx.strokeRect(x + this.cam.x * k, y + this.cam.y * k, this.viewW * k, this.viewH * k);
     ctx.restore();
   },
 };

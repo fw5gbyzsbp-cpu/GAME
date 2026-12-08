@@ -1,7 +1,9 @@
 # ♻️ Çöp Avcısı — Geri Dönüşüm (Incremental / Active Collector)
 
+**3D** (Three.js): 3. şahıs ve 1. şahıs kamera, istersen klasik 2D üstten görünüm. Kamera: **V** tuşu ya da 🎥 düğmesi.
+
 Topla → sat → geliştir → otomatikleştir → yeni bölge aç → prestij.
-Saf **HTML5 Canvas + Vanilla JS**: derleme yok, bağımlılık yok, harici ses/görsel dosyası yok.
+Saf **Vanilla JS** + 3D için gömülü **Three.js** (js/lib/three.min.js, r149): derleme yok, harici ses/görsel dosyası yok.
 
 ## Çalıştırma
 `index.html` dosyasını tarayıcıda açman yeterli (dosyalar klasik `<script>` ile yüklenir, `file://` üzerinden çalışır).
@@ -10,8 +12,10 @@ Saf **HTML5 Canvas + Vanilla JS**: derleme yok, bağımlılık yok, harici ses/g
 ## Kontroller
 | Girdi | Eylem |
 |---|---|
-| Fare / dokunma | Karakter imleci takip eder |
-| WASD / ok tuşları | Klavye ile hareket |
+| V / 🎥 | Kamera: 3. şahıs → 1. şahıs → 2D |
+| Fare tekerleği | 3D'de yakınlaştır / uzaklaştır |
+| Fare / dokunma | Karakter imlecin gösterdiği yere gider (3D'de zemindeki nokta) |
+| WASD / ok tuşları | 2D: klavye ile hareket · 3D: W/S ileri-geri, A/D dön |
 | Çöpe tıkla | Toplama alanındaki çöpü anında kap |
 | W/S + A/D (araçta) | Gaz/fren + direksiyon (araç modunda fare de direksiyondur) |
 | Space / H | Korna 🚛 |
@@ -34,7 +38,9 @@ js/game.js        Oyun mantığı: toplama, uçuş, çanta, satış, combo, robo
 js/missions.js    Süreli görevler (üretim, ilerleme, ödül)
 js/weather.js     Gün/gece döngüsü, yağmur, şimşek, farlar ve ışık katmanı
 js/achievements.js Başarım rozetleri (her biri kalıcı +%3 kazanç)
-js/render.js      Kamera ve tüm çizimler, istasyon oku, mini harita
+js/render.js      2D kamera ve çizimler, istasyon oku, mini harita
+js/view3d.js      3D görünüm: modeller, ışıklar, gölgeler, gece/yağmur, kamera modları
+js/lib/three.min.js  Three.js r149 (MIT lisansı)
 js/ui.js          HUD güncellemesi, mağaza sekmeleri, toast, onay penceresi
 js/main.js        Başlatma + requestAnimationFrame döngüsü
 ```

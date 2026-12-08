@@ -37,6 +37,7 @@ const Input = {
         this.keys[e.code] = true; this.keyMode = true;
         if (e.code.startsWith('Arrow')) e.preventDefault();
       }
+      if (e.code === 'KeyV' && !e.repeat) View3D.cycle();
       if (e.code === 'Space' || e.code === 'KeyH') { e.preventDefault(); if (!e.repeat) Game.horn(); }
       Sfx.init();
     });
