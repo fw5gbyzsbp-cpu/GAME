@@ -22,7 +22,9 @@ function defaultState() {
     bagValue: 0,
     sound: true,
     droneRate: 0,
-    stats: { collected: 0, rare: 0, playTime: 0, bestCombo: 0, missions: 0, premium: 0, crashes: 0 },
+    stats: { collected: 0, rare: 0, playTime: 0, bestCombo: 0, missions: 0, premium: 0, crashes: 0, night: 0, boosts: 0, rainDrift: 0 },
+    ach: [],            // açılan rozetler (prestijde kalır)
+    clock: 0.12,        // gün içi saat (0..1)
     lastSave: Date.now(),
   };
 }

@@ -97,7 +97,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; cur
 .shop-title { font-size: 20px; font-weight: 800; letter-spacing: .3px; }
 .close { background: rgba(255,255,255,.07); border: none; color: #fff; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-size: 15px; }
 .close:hover { background: rgba(255,255,255,.15); }
-.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 4px 10px 10px; }
+.tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 4px 10px 10px; }
 .tabs button {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 7px 2px; border-radius: 10px; border: 1px solid transparent; cursor: pointer;
@@ -174,3 +174,26 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; cur
   .combo-mult { font-size: 34px; }
   .tabs button span { display: none; }
 }
+
+/* Hava durumu */
+.wx { font-size: 12.5px; padding: 7px 14px; }
+.wx-head { display: flex; justify-content: space-between; font-weight: 800; }
+.wx-head span:last-child { color: #9fb0bf; font-weight: 700; }
+.wx-fx { font-size: 11px; color: #8ecae6; line-height: 1.35; }
+.wx-fx:empty { display: none; }
+.wx-fx:not(:empty) { margin-top: 3px; }
+
+/* Rozetler */
+.ach-sum { text-align: center; margin-bottom: 8px; color: #cfe3f0; font-size: 13px; }
+.ach-sum b { color: #ffd166; }
+.ach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ach { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 7px 8px; font-size: 11.5px; }
+.ach .ai { font-size: 20px; float: left; margin-right: 6px; filter: grayscale(1) opacity(.45); }
+.ach .an { font-weight: 800; color: #9fb0bf; }
+.ach .ad { color: #7d8c99; font-size: 10.5px; min-height: 26px; }
+.ach .ab { height: 4px; border-radius: 3px; background: rgba(255,255,255,.08); margin-top: 4px; clear: both; overflow: hidden; }
+.ach .ab i { display: block; height: 100%; background: #8ecae6; }
+.ach.done { border-color: rgba(255,209,102,.45); background: rgba(255,209,102,.08); }
+.ach.done .ai { filter: none; }
+.ach.done .an { color: #ffd166; }
+.ach.done .ab i { background: #ffd166; }

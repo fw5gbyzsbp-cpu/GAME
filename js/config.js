@@ -149,3 +149,46 @@ const BOOST = { pads: 4, time: 2.5, mult: 1.6 };
 /* ---------------- Görevler ---------------- */
 const MISSION_COOLDOWN = 6;  // saniye
 const MISSION_REWARD = 2.5;  // ödül = tahmini emek (çöp adedi) × ortalama çöp değeri × bu sayı
+
+/* ---------------- Hava durumu & gün döngüsü ---------------- */
+const WEATHER = {
+  dayLen: 300,          // saniye: bir tam gün (gündüz ~3 dk, gece ~1.5 dk)
+  nightDark: 0.74,      // gecenin en karanlık hali
+  rainEvery: [80, 160], // yağmurlar arası süre (sn)
+  rainDur: [40, 75],    // yağmur süresi (sn)
+  rainSpawn: 1.5,       // yağmurda çöp doğma hızı çarpanı (sel çöpleri sürükler)
+  rainGrip: 0.42,       // yağmurda yol tutuşu (1 = kuru)
+  nightRare: 2.5,       // gece nadir çöp ağırlığı çarpanı
+  nightValue: 1.25,     // gece toplanan çöp değeri bonusu (gece mesaisi)
+};
+
+/* ---------------- Başarımlar (rozetler) ---------------- */
+const ACH_BONUS = 0.03; // her rozet +%3 kalıcı kazanç (prestijde kaybolmaz)
+const ACHIEVEMENTS = [
+  { id: 'first',   icon: '🥤', name: 'İlk Adım',          desc: 'İlk çöpünü topla',                 goal: 1,     val: S => S.stats.collected },
+  { id: 'c1k',     icon: '🧹', name: 'Mahalle Temizlikçisi', desc: '1.000 çöp topla',              goal: 1e3,   val: S => S.stats.collected },
+  { id: 'c10k',    icon: '🏙️', name: 'Şehrin Kahramanı',  desc: '10.000 çöp topla',                 goal: 1e4,   val: S => S.stats.collected },
+  { id: 'c100k',   icon: '🌍', name: 'Gezegen Koruyucu',  desc: '100.000 çöp topla',                goal: 1e5,   val: S => S.stats.collected },
+  { id: 'combo50', icon: '🔥', name: 'Ateşli Eller',      desc: '50 combo yap',                     goal: 50,    val: S => S.stats.bestCombo },
+  { id: 'combo150',icon: '⚡', name: 'Durdurulamaz',      desc: '150 combo yap',                    goal: 150,   val: S => S.stats.bestCombo },
+  { id: 'rare10',  icon: '💎', name: 'Hazine Avcısı',     desc: '10 nadir çöp bul',                 goal: 10,    val: S => S.stats.rare },
+  { id: 'rare200', icon: '👑', name: 'Altın Burun',       desc: '200 nadir çöp bul',                goal: 200,   val: S => S.stats.rare },
+  { id: 'cart',    icon: '🛒', name: 'Tekerlekli',        desc: 'Çöp El Arabası al',                goal: 1,     val: S => +(S.eqTier >= 1) },
+  { id: 'truck',   icon: '🚛', name: 'Ehliyet Alındı',    desc: 'Çöp Kamyonu al',                   goal: 1,     val: S => +(S.eqTier >= 3) },
+  { id: 'mega',    icon: '🧲', name: 'Mıknatıs Kral',     desc: 'Mega Kamyonu al',                  goal: 1,     val: S => +(S.eqTier >= 4) },
+  { id: 'fac',     icon: '🏭', name: 'Patron',            desc: 'Kendi tesisini kur',               goal: 1,     val: S => +S.facility.owned },
+  { id: 'fac30',   icon: '🏗️', name: 'Sanayici',          desc: 'Tesis binalarında toplam 30 seviye', goal: 30, val: S => Object.values(S.facility.lv).reduce((a, b) => a + b, 0) },
+  { id: 'zones',   icon: '🗺️', name: 'Kaşif',             desc: 'Tüm bölgeleri aç',                 goal: 4,     val: S => S.zones.filter(Boolean).length },
+  { id: 'm10',     icon: '🎯', name: 'Görev Adamı',       desc: '10 görev tamamla',                 goal: 10,    val: S => S.stats.missions },
+  { id: 'm50',     icon: '🏆', name: 'Görev Ustası',      desc: '50 görev tamamla',                 goal: 50,    val: S => S.stats.missions },
+  { id: 'crash',   icon: '💥', name: 'Sigorta Bizden',    desc: 'Trafikte kaza yap',                goal: 1,     val: S => S.stats.crashes },
+  { id: 'boost',   icon: '🚀', name: 'Turbo Bağımlısı',   desc: '30 kez turbo pedinden geç',        goal: 30,    val: S => S.stats.boosts },
+  { id: 'night',   icon: '🌙', name: 'Gece Kuşu',         desc: 'Gece 300 çöp topla',               goal: 300,   val: S => S.stats.night },
+  { id: 'rain',    icon: '🌧️', name: 'Islak Zemin Ustası', desc: 'Yağmurda toplam 20 sn drift yap', goal: 20,    val: S => Math.floor(S.stats.rainDrift) },
+  { id: 'premium', icon: '✨', name: 'Kalite Kontrolör',  desc: '50 premium çöp çıkar',             goal: 50,    val: S => S.stats.premium },
+  { id: 'style',   icon: '🎨', name: 'Modifiyeci',        desc: '8 kozmetik eşya edin',             goal: 8,     val: S => S.cos.owned.length },
+  { id: 'million', icon: '💰', name: 'Milyoner',          desc: 'Toplam $1M kazan',                 goal: 1e6,   val: S => S.totalEarned },
+  { id: 'billion', icon: '🤑', name: 'Milyarder',         desc: 'Toplam $1B kazan',                 goal: 1e9,   val: S => S.totalEarned },
+  { id: 'prest',   icon: '🌿', name: 'Yeniden Doğuş',     desc: 'İlk prestijini yap',               goal: 1,     val: S => S.prestigeCount },
+  { id: 'hour',    icon: '⏰', name: 'Sadık Çöpçü',       desc: '1 saat oyna',                      goal: 3600,  val: S => Math.floor(S.stats.playTime) },
+];

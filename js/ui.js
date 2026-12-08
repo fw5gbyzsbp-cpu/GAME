@@ -18,6 +18,7 @@ const UI = {
   tab: 'equip',
   key: '',
   refreshT: 0,
+  achSeen: Infinity,
   open: true,
   cache: {},
   el: {},
@@ -28,6 +29,7 @@ const UI = {
       'shop', 'shopBody', 'tabs', 'btnShop', 'btnSound', 'btnHelp', 'btnClose', 'toast', 'modal', 'modalText', 'modalYes', 'modalNo'];
     for (const id of ids) this.el[id] = document.getElementById(id);
     const E = this.el;
+    this.achSeen = Game.S.ach.length;
 
     E.tabs.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-tab]');
@@ -140,6 +142,9 @@ const UI = {
         <li>🎯 Sol üstteki <b>görevleri</b> süresinde bitir, bonus para kazan (↻ ile görevi değiştir).</li>
         <li>🚗 Yollarda <b>trafik</b> var: arabalara çarparsan çantandaki çöplerin bir kısmı saçılır!</li>
         <li>⚡ Mavi <b>turbo pedlerinden</b> geçince hızlanırsın. Turuncu konilerle slalom yap.</li>
+        <li>🌙 <b>Gece</b> olunca ekran kararır, farların yanar. Gece nadir çöp daha çok çıkar ve çöpler <b>%25 daha değerli</b>!</li>
+        <li>🌧️ <b>Yağmurda</b> yol kayar (daha kolay drift), sel daha çok çöp sürükler. Fırtınada şimşek çakar!</li>
+        <li>🏅 <b>Rozetler</b> sekmesinden başarımlara bak: her rozet kalıcı <b>+%3</b> kazanç.</li>
         <li><b>E</b>: mağaza · <b>M</b>: ses</li>
       </ul>`, null, 'Anladım');
     this.el.modalNo.classList.add('hidden');
@@ -181,6 +186,15 @@ const UI = {
     }
 
     this.updateMission();
+    this.wxT = (this.wxT || 0) - dt;
+    if (this.wxT <= 0) {
+      this.wxT = 0.5;
+      const w = Weather.label();
+      this.setText('wxClock', w.head);
+      this.setText('wxState', w.state);
+      const fx = document.getElementById('wxFx');
+      if (fx.innerHTML !== w.fx) fx.innerHTML = w.fx;
+    }
 
     this.refreshT -= dt;
     if (this.refreshT <= 0) { this.refreshT = 0.15; this.refreshShop(); }
@@ -239,7 +253,9 @@ const UI = {
       fac: S.facility.owned ? FACILITY.buildings.some(b => S.facility.lv[b.id] < b.max && S.money >= bldCost(b, S.facility.lv[b.id]))
         : S.eqTier >= FACILITY.needTier && S.money >= FACILITY.landCost,
       prestige: Game.prestigeGain() >= 1,
+      ach: S.ach.length > this.achSeen,
     };
+    if (this.tab === 'ach') this.achSeen = S.ach.length;
     this.el.tabs.querySelectorAll('button').forEach(b => b.classList.toggle('has', !!flags[b.dataset.tab]));
   },
 
@@ -426,6 +442,24 @@ const UI = {
           <div class="stat">Değer <b>x${z.valueMult}</b> · ${types}</div>
         </div>${btn}</div>`;
     });
+    return { key, html };
+  },
+
+  tab_ach() {
+    const S = Game.S;
+    let key = 'ach|' + S.ach.length, cards = '';
+    for (const a of ACHIEVEMENTS) {
+      const done = S.ach.includes(a.id), pr = done ? 1 : Achievements.progress(a);
+      key += '|' + Math.floor(pr * 40);
+      const cur = Math.min(a.val(S), a.goal);
+      cards += `<div class="ach ${done ? 'done' : ''}"><span class="ai">${a.icon}</span><div class="an">${a.name}</div>
+        <div class="ad">${a.desc}${done || a.goal === 1 ? '' : ` · ${fmt(cur)}/${fmt(a.goal)}`}</div>
+        <div class="ab"><i style="width:${(pr * 100).toFixed(1)}%"></i></div></div>`;
+    }
+    const html = `<div class="sec-title">Başarım Rozetleri</div>
+      <div class="ach-sum"><b>${S.ach.length}/${ACHIEVEMENTS.length}</b> rozet · kalıcı kazanç <b>x${Achievements.mult().toFixed(2)}</b><br>
+      <span style="font-size:11px;color:#9fb0bf">Her rozet +%${ACH_BONUS * 100} kazanç verir ve prestijde kaybolmaz.</span></div>
+      <div class="ach-grid">${cards}</div>`;
     return { key, html };
   },
 

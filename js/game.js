@@ -99,7 +99,7 @@ const Game = {
   },
 
   totalMult() {
-    return this.stats.valueMult * this.zone.valueMult * this.stats.prestigeMult;
+    return this.stats.valueMult * this.zone.valueMult * this.stats.prestigeMult * Achievements.mult() * Weather.valueMult();
   },
 
   addMoney(v, fromDrone = false) {
@@ -206,6 +206,8 @@ const Game = {
     N.stats = old.stats;
     N.sound = old.sound;
     N.cos = old.cos;
+    N.ach = old.ach;
+    N.clock = old.clock;
     this.S = N;
     this.combo = { count: 0, timer: 0, mult: 1 };
     this.drones.forEach(d => (d.dead = true));
@@ -282,7 +284,7 @@ const Game = {
 
   /* ---------------- Çöpler ---------------- */
   spawnOne(x, y, type) {
-    type = type || weightedPick(this.zone.pool);
+    type = type || weightedPick(Weather.pool(this.zone.pool));
     if (x === undefined) [x, y] = World.randomSpot();
     const tt = TRASH_TYPES[type];
     this.trash.push({
@@ -295,7 +297,7 @@ const Game = {
 
   spawn(dt) {
     const st = this.stats;
-    this.spawnAcc = Math.min(3, this.spawnAcc + dt * st.spawnRate);
+    this.spawnAcc = Math.min(3, this.spawnAcc + dt * st.spawnRate * Weather.spawnMult());
     while (this.spawnAcc >= 1) {
       this.spawnAcc -= 1;
       if (this.trash.length >= st.maxTrash) continue;
@@ -424,6 +426,7 @@ const Game = {
     }
     const v = this.premium(tt.value * this.totalMult() * c.mult * this.facMult[t.type], p.x, p.y, true);
     S.bagCount++;
+    if (Weather.dark > 0.4) S.stats.night++;
     Missions.add('any');
     Missions.add('type', 1, t.type);
     if (tt.rare) Missions.add('rare');
@@ -580,6 +583,7 @@ const Game = {
         FX.burst(pd.x, pd.y, '#4cc9f0', 18, 260, 3);
         FX.text(p.x, p.y - 50, 'TURBO!', '#4cc9f0', 22, { big: true });
         Missions.add('boost');
+        this.S.stats.boosts++;
       }
     }
     const hit = this.pushOut(p, veh ? 28 : 12);
@@ -639,7 +643,7 @@ const Game = {
     const grip = clamp(Math.abs(p.spd) / 80, 0, 1);
     p.angle += p.steer * 2.7 * grip * dt * (p.spd < 0 ? -1 : 1);
     const fx = Math.cos(p.angle), fy = Math.sin(p.angle);
-    const gk = 1 - Math.exp(-dt * 4.2); // düşük yol tutuşu = keyifli drift
+    const gk = 1 - Math.exp(-dt * 4.2 * Weather.grip()); // düşük yol tutuşu = keyifli drift
     p.vx += (fx * p.spd - p.vx) * gk;
     p.vy += (fy * p.spd - p.vy) * gk;
     p.x += p.vx * dt; p.y += p.vy * dt;
@@ -652,6 +656,7 @@ const Game = {
       if (Math.random() < dt * 25) FX.burst(p.x - fx * 30, p.y - fy * 30, 'rgba(230,230,230,.5)', 1, 40, 8, { life: 0.6 });
       if (this.msgT.skid <= 0) { Sfx.skid(); this.msgT.skid = 0.3; }
       Missions.add('drift', dt);
+      if (Weather.rain > 0.3) this.S.stats.rainDrift += dt;
     } else this.skidPrev = {};
     const ex = p.x - fx * 50 + fy * 12, ey = p.y - fy * 50 - fx * 12;
     if (Math.random() < dt * (3 + Math.abs(throttle) * 14)) this.emitExhaust(ex, ey);
@@ -1018,6 +1023,8 @@ const Game = {
     this.updateTrucks(dt);
     this.updateCars(dt);
     Missions.update(dt);
+    Weather.update(dt);
+    Achievements.update(dt);
     const sol = this.solarRate();
     if (sol > 0) {
       this.addMoney(sol * dt, true);

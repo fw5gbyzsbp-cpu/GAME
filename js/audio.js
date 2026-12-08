@@ -6,6 +6,7 @@ const Sfx = (() => {
   let ctx = null, master = null, enabled = true;
   let vacGain = null, vacFilter = null;
   let engGain = null, engOsc = null, engOsc2 = null, engFilter = null;
+  let rainGain = null;
   const last = {};
   const VOL = 0.55;
 
@@ -31,6 +32,15 @@ const Sfx = (() => {
     vacGain = ctx.createGain(); vacGain.gain.value = 0;
     src.connect(vacFilter).connect(vacGain).connect(master);
     src.start();
+
+    // Yağmur: aynı gürültüden ikinci bir kaynak, tiz ve yumuşak
+    const rs = ctx.createBufferSource();
+    rs.buffer = buf; rs.loop = true; rs.playbackRate.value = 0.83;
+    const rf = ctx.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 1400;
+    const rl = ctx.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 6500;
+    rainGain = ctx.createGain(); rainGain.gain.value = 0;
+    rs.connect(rf).connect(rl).connect(rainGain).connect(master);
+    rs.start();
 
     // Motor sesi: iki osilatör + alçak geçiren filtre
     engOsc = ctx.createOscillator(); engOsc.type = 'sawtooth'; engOsc.frequency.value = 40;
@@ -209,6 +219,20 @@ const Sfx = (() => {
     fanfare() {
       [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'square', 0.05, null, i * 0.09));
       [1047, 1319, 1568].forEach(f => tone(f, 0.6, 'triangle', 0.07, null, 0.38));
+    },
+    rain(level) {
+      if (!rainGain) return;
+      rainGain.gain.setTargetAtTime(enabled ? level * 0.11 : 0, ctx.currentTime, 0.3);
+    },
+    thunder(delay = 0.4) {
+      noise(0.25, 0.35, 2500, 0.6, 'bandpass', delay);
+      noise(2.6, 0.55, 140, 0.7, 'lowpass', delay + 0.05);
+      tone(55, 1.8, 'sine', 0.25, 35, delay + 0.05);
+    },
+    achievement() {
+      [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.2, 'triangle', 0.12, null, i * 0.07));
+      [1568, 1976, 2349].forEach(f => tone(f, 0.8, 'sine', 0.06, null, 0.3));
+      noise(0.4, 0.06, 8000, 1, 'highpass', 0.3);
     },
     play(kind, combo) {
       switch (kind) {

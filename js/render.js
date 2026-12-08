@@ -65,6 +65,7 @@ const Render = {
     FX.draw(ctx);
     ctx.restore();
 
+    Weather.draw(ctx);
     this.drawStationArrow(ctx, t);
     this.drawMinimap(ctx);
     if (G.fade > 0) {

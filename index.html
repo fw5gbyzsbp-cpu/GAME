@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Çöp Avcısı — Geri Dönüşüm</title>
-  <meta name="claude:search" content="Üstten görünümlü 2D çöp toplama ve geri dönüşüm incremental oyunu. Oyuncu önce el arabasıyla yürüyerek, sonra sürülebilir bir çöp kamyonuyla çöp toplar, istasyonda satar, kendi geri dönüşüm tesisini inşa eder, trafikten kaçar, turbo pedleri ve süreli görevlerle uğraşır, kamyonunu boyar, yeni bölgeler açar ve prestij yapar. Canlı renkli vektörel canvas grafikleri, combo çarpanları, partiküller ve sentezlenmiş sesler. Idle / clicker / active collector türünde bir oyun.">
+  <meta name="claude:search" content="Üstten görünümlü 2D çöp toplama ve geri dönüşüm incremental oyunu. Oyuncu önce el arabasıyla yürüyerek, sonra sürülebilir bir çöp kamyonuyla çöp toplar, istasyonda satar, kendi geri dönüşüm tesisini inşa eder, trafikten kaçar, turbo pedleri ve süreli görevlerle uğraşır, gece-gündüz döngüsü ve yağmurlu havada farlarla sürüş yapar, başarım rozetleri toplar, kamyonunu boyar, yeni bölgeler açar ve prestij yapar. Canlı renkli vektörel canvas grafikleri, combo çarpanları, partiküller ve sentezlenmiş sesler. Idle / clicker / active collector türünde bir oyun.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -23,6 +23,7 @@
         <div id="bagValue" class="bag-value">≈ $0</div>
       </div>
       <div id="gp" class="panel gp hidden"></div>
+      <div id="wx" class="panel wx"><div class="wx-head"><span id="wxClock">☀️ 08:00</span><span id="wxState">Açık</span></div><div id="wxFx" class="wx-fx"></div></div>
       <div id="mission" class="panel mission waiting">
         <div class="m-head"><span>🎯 Görev</span><span id="mTime"></span><button id="mSkip" title="Başka görev (10 sn bekleme)">↻</button></div>
         <div id="mText" class="m-text">Yeni görev geliyor…</div>
@@ -55,6 +56,7 @@
       <button data-tab="auto">🤖<span>Otomasyon</span><i class="dot"></i></button>
       <button data-tab="fac">🏭<span>Tesisim</span><i class="dot"></i></button>
       <button data-tab="zones">🗺️<span>Bölgeler</span><i class="dot"></i></button>
+      <button data-tab="ach">🏅<span>Rozetler</span><i class="dot"></i></button>
       <button data-tab="prestige">🌿<span>Prestij</span><i class="dot"></i></button>
     </nav>
     <div id="shopBody" class="shop-body"></div>
@@ -82,6 +84,8 @@
   <script src="js/input.js"></script>
   <script src="js/game.js"></script>
   <script src="js/missions.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/achievements.js"></script>
   <script src="js/render.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>

@@ -32,6 +32,8 @@ js/world.js       Bölge zemini, dekorlar, engeller, doğma noktaları, istasyon
 js/input.js       Fare / dokunma / klavye
 js/game.js        Oyun mantığı: toplama, uçuş, çanta, satış, combo, robotlar, sürüş, tesis, trafik, kozmetik, prestij
 js/missions.js    Süreli görevler (üretim, ilerleme, ödül)
+js/weather.js     Gün/gece döngüsü, yağmur, şimşek, farlar ve ışık katmanı
+js/achievements.js Başarım rozetleri (her biri kalıcı +%3 kazanç)
 js/render.js      Kamera ve tüm çizimler, istasyon oku, mini harita
 js/ui.js          HUD güncellemesi, mağaza sekmeleri, toast, onay penceresi
 js/main.js        Başlatma + requestAnimationFrame döngüsü
@@ -50,6 +52,10 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
   Arabaya çarparsan çantandaki çöplerin ~%15'i etrafa saçılır. Mavi turbo pedleri 2.5 sn hız verir; turuncu koni slalomları.
 - **Görevler**: sol üstte süreli hedefler (tür topla, X çöp topla, combo, tek satışta $, nadir çöp, drift, turbo).
   Ödül = tahmini emek × ortalama çöp değeri × 2.5. ↻ ile görev değiştirilebilir (10 sn bekleme).
+- **Gün / gece & hava durumu**: bir gün 5 dakika. Gece ekran kararır, kamyon farları, istasyon ve tesis ışıkları aydınlatır;
+  gece nadir çöp x2.5 daha sık ve tüm çöpler %25 daha değerli. Yağmurda yol tutuşu düşer (kolay drift), çöpler %50 daha hızlı doğar;
+  fırtınada şimşek çakar ve gök gürler.
+- **Rozetler**: 26 başarım (toplama, combo, nadir çöp, ekipman, tesis, görev, gece, yağmurda drift, servet...). Her rozet kalıcı +%3 kazanç, prestijde kaybolmaz.
 - **Yükseltmeler**: Yarıçap, Hız, Kapasite, Güç, Doğma Hızı, Değer Çarpanı.
 - **Otomasyon**: Temizlik robotları, robot verimliliği, otomatik satış, çevrimdışı kazanç (en fazla 2 saat, %50).
 - **Combo**: 1.8 sn içinde art arda toplama → x2 (15), x3 (40), x5 (80).
