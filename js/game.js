@@ -78,6 +78,7 @@ const Game = {
 
   init() {
     const { state, fresh } = Save.load();
+    this.fresh = fresh;
     this.S = state;
     Sfx.setEnabled(this.S.sound);
     this.recalc();
@@ -220,6 +221,8 @@ const Game = {
     N.sound = old.sound;
     N.cos = old.cos;
     N.ach = old.ach;
+    N.home = old.home; // ev kalıcıdır
+    N.v = old.v;
     N.energy = 100;
     N.clock = old.clock;
     this.S = N;

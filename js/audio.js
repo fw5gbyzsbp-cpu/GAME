@@ -6,7 +6,7 @@ const Sfx = (() => {
   let ctx = null, master = null, enabled = true;
   let vacGain = null, vacFilter = null;
   let engGain = null, engOsc = null, engOsc2 = null, engFilter = null;
-  let rainGain = null;
+  let rainGain = null, rainLP = null;
   const last = {};
   const VOL = 0.55;
 
@@ -33,11 +33,19 @@ const Sfx = (() => {
     src.connect(vacFilter).connect(vacGain).connect(master);
     src.start();
 
-    // Yağmur: aynı gürültüden ikinci bir kaynak, tiz ve yumuşak
+    // Yağmur: yumuşak "pembe" gürültü (cızırtısız, boğuk ve sakin bir hışırtı)
+    const rbuf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), rd = rbuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < rd.length; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527;
+      rd[i] = (b0 + b1 + b2 + w * 0.1848) * 0.18;
+    }
     const rs = ctx.createBufferSource();
-    rs.buffer = buf; rs.loop = true; rs.playbackRate.value = 0.83;
-    const rf = ctx.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 1400;
-    const rl = ctx.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 6500;
+    rs.buffer = rbuf; rs.loop = true;
+    const rf = ctx.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 250;
+    const rl = ctx.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 2200; rl.Q.value = 0.3;
+    rainLP = rl;
     rainGain = ctx.createGain(); rainGain.gain.value = 0;
     rs.connect(rf).connect(rl).connect(rainGain).connect(master);
     rs.start();
@@ -224,7 +232,9 @@ const Sfx = (() => {
     },
     rain(level) {
       if (!rainGain) return;
-      rainGain.gain.setTargetAtTime(enabled ? level * 0.11 : 0, ctx.currentTime, 0.3);
+      const inside = typeof Home !== 'undefined' && Home.inside;
+      rainGain.gain.setTargetAtTime(enabled ? level * (inside ? 0.025 : 0.05) : 0, ctx.currentTime, 0.6);
+      rainLP.frequency.setTargetAtTime(inside ? 700 : 2200, ctx.currentTime, 0.4); // içeride çatıdan boğuk gelir
     },
     thunder(delay = 0.4) {
       noise(0.25, 0.35, 2500, 0.6, 'bandpass', delay);

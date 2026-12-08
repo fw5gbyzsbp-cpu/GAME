@@ -476,48 +476,115 @@ const View3D = {
 
   /* ---------- oyuncunun evi (dışarıdan) ---------- */
   makeMyHome() {
-    const h = Home.pos(), g = new THREE.Group();
-    g.position.set(h.x, 0, h.y);
-    const W = 250, D = 170, H = 130;
-    // +z yüzü (dünyada güney) ön cephe
-    g.add(this.block(W, H, D, 'facade:#f2e8cf:house', 64));
-    const roof = this.part('roof', this.tex('shingle:#8d2f23', W, D, 50), D + 20, 80, W + 20, 0, H, 0);
-    roof.rotation.y = Math.PI / 2; g.add(roof);
-    g.add(this.part('box', this.tex('brick:#9c4a33', 16, 70, 40), 16, 70, 16, 70, H + 45, -20));
-    // kapı, saçak, sütunlar, basamak
-    g.add(this.part('box', this.std('#6b3e26', 0.6), 34, 56, 3, 0, 28, D / 2 + 1));
-    g.add(this.part('sph', this.std('#d4a017', 0.3, 0.9), 1.6, 1.6, 1.6, 11, 28, D / 2 + 3));
-    g.add(this.part('box', this.std('#ffffff', 0.7), 120, 5, 46, 0, 72, D / 2 + 22));
-    for (const x of [-56, 56]) g.add(this.part('cyl8', this.std('#ffffff', 0.6), 3, 70, 3, x, 35, D / 2 + 42));
-    g.add(this.part('box', this.tex('concrete:#c9c4b8', 120, 46, 60), 120, 4, 46, 0, 2, D / 2 + 22));
-    const lamp = this.part('box', this.lampMat, 6, 8, 4, 24, 52, D / 2 + 3, false); g.add(lamp);
-    const sg = this.sign('🏠 EVİM', 70, 18, { bg: '#2d6a4f' }); sg.position.set(0, 86, D / 2 + 45.5); g.add(sg);
-    // posta kutusu ve bahçe yolu
-    g.add(this.part('cyl8', this.std('#5c4033', 0.8), 2, 34, 2, 80, 17, D / 2 + 90));
-    g.add(this.part('box', this.std('#d62828', 0.5, 0.3), 16, 12, 10, 80, 38, D / 2 + 90));
-    const path = new THREE.Mesh(new THREE.PlaneGeometry(44, 90).rotateX(-Math.PI / 2), this.tex('concrete:#d6cfc0', 44, 90, 44));
-    path.position.set(0, 1.2, D / 2 + 70); path.receiveShadow = true; g.add(path);
-    // çit
-    const fence = this.std('#f8f9fa', 0.7);
-    for (let k = -6; k <= 6; k++) if (Math.abs(k) > 1) g.add(this.part('box', fence, 3, 22, 3, k * 24, 11, D / 2 + 115));
-    g.add(this.part('box', fence, 120, 3, 2, -96, 18, D / 2 + 115));
-    g.add(this.part('box', fence, 120, 3, 2, 96, 18, D / 2 + 115));
-    const l = this.label(['🏠 Evim', 'Uyu · Kahve iç'], 90, { w: 300, h: 150, size: 56, bg: 'rgba(15,22,30,.8)' });
+    const h = Home.pos(), tier = Game.S.home | 0, T = HOMES[tier], g = new THREE.Group();
+    const W = T.W, D = T.D, H = T.H, P = (...a) => this.part(...a);
+    g.position.set(h.x, 0, h.y + 85 - D / 2); // ön cephe hep aynı çizgide (kapı istemi orada)
+    const front = D / 2;
+    if (tier === 0) {
+      // BARAKA: oluklu sac duvarlar, tek eğimli paslı çatı, tahta kapı, paletler
+      g.add(this.block(W, H, D, 'metal:#8a8f87', 40));
+      const roof = P('box', this.tex('metal:#9c6644', W + 30, D + 30, 40), W + 30, 4, D + 34, 0, H + 8, 0);
+      roof.rotation.x = -0.14; g.add(roof);
+      g.add(P('box', this.tex('wood', 34, 60, 40), 36, 60, 3, -20, 30, front + 1));
+      g.add(P('box', this.std('#3a3a3a', 0.6, 0.5), 3, 3, 2, -6, 30, front + 3));
+      g.add(P('box', this.std('#9cc3dc', 0.2, 0.1), 30, 22, 2, 38, 50, front + 1));            // pencere
+      g.add(P('box', this.tex('wood', 34, 26, 30), 36, 3, 3, 38, 38, front + 2));
+      for (let k = 0; k < 3; k++) g.add(P('box', this.tex('wood', 50, 40, 40), 46, 4, 40, -W / 2 - 34, 4 + k * 6, front - 20)); // paletler
+      g.add(P('cyl', this.std('#2a6f97', 0.6, 0.4), 12, 34, 12, W / 2 + 22, 17, front - 14));     // varil
+      g.add(P('box', this.std('#6c757d', 0.8), 6, 50, 6, W / 2 - 14, H + 30, -D / 4));             // soba borusu
+      const sg = this.sign('🛖 BARAKAM', 60, 14, { bg: '#7f5539' }); sg.position.set(-20, 70, front + 2.5); g.add(sg);
+    } else if (tier === 1) {
+      // KÜÇÜK EV: tek katlı, kiremit çatı, küçük veranda
+      g.add(this.block(W, H, D, 'facade:#e9c46a:house', 64));
+      const roof = P('roof', this.tex('shingle:#9b2226', W, D, 50), D + 20, 62, W + 20, 0, H, 0);
+      roof.rotation.y = Math.PI / 2; g.add(roof);
+      g.add(P('box', this.std('#6b3e26', 0.6), 32, 54, 3, 0, 27, front + 1));
+      g.add(P('box', this.tex('concrete:#c9c4b8', 90, 36, 60), 90, 4, 36, 0, 2, front + 18));
+      g.add(P('box', this.tex('brick:#9c4a33', 14, 50, 40), 14, 50, 14, W / 2 - 40, H + 30, -10));
+      const sg = this.sign('🏠 EVİM', 60, 16, { bg: '#2d6a4f' }); sg.position.set(0, 66, front + 2.5); g.add(sg);
+      const fence = this.std('#f8f9fa', 0.7);
+      for (let k = -5; k <= 5; k++) if (Math.abs(k) > 1) g.add(P('box', fence, 3, 20, 3, k * 22, 10, front + 80));
+    } else {
+      // MÜSTAKİL EV (ve büyütülmüş hali: VİLLA)
+      const villa = tier >= 3;
+      g.add(this.block(W, H, D, villa ? 'facade:#f8f4ec:house' : 'facade:#f2e8cf:house', 64));
+      const roof = P('roof', this.tex(villa ? 'shingle:#3d405b' : 'shingle:#8d2f23', W, D, 50), D + 20, villa ? 70 : 80, W + 20, 0, H, 0);
+      roof.rotation.y = Math.PI / 2; g.add(roof);
+      g.add(P('box', this.tex('brick:#9c4a33', 16, 70, 40), 16, 70, 16, W / 4, H + 45, -20));
+      g.add(P('box', this.std(villa ? '#2b2d42' : '#6b3e26', 0.6), villa ? 50 : 34, villa ? 70 : 56, 3, 0, villa ? 35 : 28, front + 1));
+      g.add(P('sph', this.std('#d4a017', 0.3, 0.9), 1.6, 1.6, 1.6, 11, 28, front + 3));
+      g.add(P('box', this.std('#ffffff', 0.7), 120, 5, 46, 0, villa ? 88 : 72, front + 22));
+      for (const x of [-56, 56]) g.add(P('cyl8', this.std('#ffffff', 0.6), 3, villa ? 86 : 70, 3, x, villa ? 43 : 35, front + 42));
+      g.add(P('box', this.tex('concrete:#c9c4b8', 120, 46, 60), 120, 4, 46, 0, 2, front + 22));
+      const lamp = P('box', this.lampMat, 6, 8, 4, 30, 52, front + 3, false); g.add(lamp);
+      const sg = this.sign(villa ? '🏰 VİLLAM' : '🏠 EVİM', 70, 18, { bg: villa ? '#3d405b' : '#2d6a4f' }); sg.position.set(0, villa ? 102 : 86, front + 45.5); g.add(sg);
+      g.add(P('cyl8', this.std('#5c4033', 0.8), 2, 34, 2, 80, 17, front + 90));
+      g.add(P('box', this.std('#d62828', 0.5, 0.3), 16, 12, 10, 80, 38, front + 90));
+      const path = new THREE.Mesh(new THREE.PlaneGeometry(44, 90).rotateX(-Math.PI / 2), this.tex('concrete:#d6cfc0', 44, 90, 44));
+      path.position.set(0, 1.2, front + 70); path.receiveShadow = true; g.add(path);
+      const fence = this.std('#f8f9fa', 0.7);
+      for (let k = -6; k <= 6; k++) if (Math.abs(k) > 1) g.add(P('box', fence, 3, 22, 3, k * 24, 11, front + 115));
+      g.add(P('box', fence, 120, 3, 2, -96, 18, front + 115));
+      g.add(P('box', fence, 120, 3, 2, 96, 18, front + 115));
+      if (villa) {
+        // havuz ve çitler
+        const pool = new THREE.Mesh(new THREE.PlaneGeometry(130, 80).rotateX(-Math.PI / 2), this.std('#4cc9f0', 0.1, 0.2, { emissive: '#0077b6', emissiveIntensity: 0.15 }));
+        pool.position.set(W / 2 + 110, 1.6, front - 30); g.add(pool);
+        g.add(P('box', this.tex('concrete:#e9e4d8', 150, 100, 60), 150, 1.5, 100, W / 2 + 110, 0.8, front - 30));
+        for (const x of [-W / 2 - 30, W / 2 + 190]) for (let z = -D / 2; z < front + 60; z += 34)
+          g.add(P(this.geos.foliage[0], this.std('#2d6a4f', 0.95, 0, { flatShading: true }), 18, 22, 18, x, 16, z));
+      }
+    }
+    const l = this.label([`${T.icon} ${T.name}`, T.kitchen ? 'Uyu · Kahve iç' : 'Uyu'], 90, { w: 300, h: 150, size: 56, bg: 'rgba(15,22,30,.8)' });
     l.position.y = H + 150; g.add(l);
+    return g;
+  },
+
+  // MARKET: geniş vitrin camları, çizgili tente, alışveriş arabaları
+  makeMarket() {
+    const m = marketPos(), g = new THREE.Group(), W = MARKET.W, D = MARKET.D, H = MARKET.H, P = (...a) => this.part(...a);
+    g.position.set(m.x, 0, m.y);
+    const front = D / 2;
+    g.add(this.block(W, H, D, 'brick:#b5654a', 50, this.tex('roof', W, D, 80)));
+    g.add(P('box', this.std('#f8f9fa', 0.6), W + 6, 12, D + 6, 0, H + 6, 0));                       // parapet
+    const glass = this.std('#9cd3f0', 0.08, 0.3, { emissive: '#ffe8b0', emissiveIntensity: 0.05 });
+    g.add(P('box', glass, W - 60, 56, 2, 0, 34, front + 1));                                           // vitrin
+    for (let x = -W / 2 + 30; x <= W / 2 - 30 + 1; x += (W - 60) / 5) g.add(P('box', this.std('#495057', 0.4, 0.6), 4, 58, 4, x, 34, front + 2));
+    g.add(P('box', this.std('#343a40', 0.3, 0.5), 44, 62, 3, 0, 31, front + 2.5));                   // otomatik kapı
+    g.add(P('box', glass, 38, 56, 1, 0, 31, front + 4.2));
+    for (let k = 0; k < 8; k++) {                                                                      // çizgili tente
+      const seg = P('box', this.std(k % 2 ? '#ffffff' : '#2a9d8f', 0.8), (W - 20) / 8, 3, 34, -W / 2 + 10 + (k + 0.5) * (W - 20) / 8, 70, front + 16);
+      seg.rotation.x = 0.3; g.add(seg);
+    }
+    const sg = this.sign('🛒 MARKET', 150, 26, { bg: '#e63946' }); sg.position.set(0, H - 16, front + 3.5); g.add(sg);
+    g.add(P('box', this.tex('concrete:#cfd3d6', W + 40, 70, 60), W + 40, 3, 70, 0, 1.5, front + 35)); // kaldırım
+    for (let k = 0; k < 3; k++) {                                                                      // alışveriş arabaları
+      const c = new THREE.Group(), st = this.std('#adb5bd', 0.3, 0.8);
+      c.add(P('box', st, 26, 16, 18, 0, 20, 0)); c.add(P('box', st, 2, 14, 18, -14, 30, 0));
+      for (const [x, z] of [[-10, -7], [10, -7], [-10, 7], [10, 7]]) c.add(P('cyl', this.std('#222', 0.9), 2.5, 2, 2.5, x, 3, z));
+      c.position.set(W / 2 - 30 - k * 9, 0, front + 30); g.add(c);
+    }
+    const l = this.label(['🛒 Market', 'Ekipman · Yükseltme · Ev'], 100, { w: 320, h: 150, size: 54, bg: 'rgba(15,22,30,.8)' });
+    l.position.y = H + 110; g.add(l);
     return g;
   },
 
   /* ---------- ev içi (sanal koordinatlarda) ---------- */
   buildRoom() {
+    if (this.room) { this.scene.remove(this.room); this.room = null; }
+    Home.applyRoom();
+    const tier = Game.S.home | 0;
     const g = new THREE.Group(), R = ROOM, x0 = R.x0, y0 = R.y0;
     const at = (o, x, y, a = 0) => { o.position.x = x0 + x; o.position.z = y0 + y; o.rotation.y = -a; g.add(o); return o; };
     const P = (geo, mat, sx, sy, sz, x, y, z) => this.part(geo, mat, sx, sy, sz, x, y, z);
-    const WH = 120;
-    // zemin: parke
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(R.w, R.h).rotateX(-Math.PI / 2), this.tex('wood', R.w, R.h, 70, { roughness: 0.55 }));
+    const WH = tier === 0 ? 100 : 120;
+    // zemin: barakada kaba tahta, evlerde parke
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(R.w, R.h).rotateX(-Math.PI / 2),
+      tier === 0 ? this.tex('wood', R.w, R.h, 110, { roughness: 0.9, color: '#9c7b5b' }) : this.tex('wood', R.w, R.h, 70, { roughness: 0.55 }));
     floor.position.set(x0 + R.w / 2, 0.5, y0 + R.h / 2); floor.receiveShadow = true; g.add(floor);
     // duvarlar (güneyde kapı boşluğu)
-    const wall = this.std('#e9dfcc', 0.9), base = this.std('#7f5539', 0.6);
+    const wall = tier === 0 ? this.tex('metal:#8a8f87', 200, WH, 40) : this.std(['', '#f4e3c1', '#e9dfcc', '#f8f4ec'][tier], 0.9);
+    const base = this.std(tier === 3 ? '#3d405b' : '#7f5539', 0.6);
     const wallBox = (x, y, w, d) => { at(P('box', wall, w, WH, d, 0, WH / 2, 0), x, y); at(P('box', base, w + 1, 8, d + 1, 0, 4, 0), x, y); };
     wallBox(R.w / 2, -6, R.w + 24, 12);
     wallBox(-6, R.h / 2, 12, R.h);
@@ -526,15 +593,42 @@ const View3D = {
     wallBox(side / 2, R.h + 6, side, 12);
     wallBox(R.w - side / 2, R.h + 6, side, 12);
     at(P('box', wall, gapW, 20, 12, 0, WH - 10, 0), R.w / 2, R.h + 6);
+    // TAVAN: yalnızca alttan görünür (yukarıdaki "oyuncak ev" kamerası içini görmeye devam eder)
+    const ceilMat = tier === 0 ? this.tex('metal:#7a7f78', R.w, R.h, 40, { side: THREE.BackSide }) : this.std(tier === 3 ? '#fffaf0' : '#f8f9fa', 0.95, 0, { side: THREE.BackSide });
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 24, R.h + 24).rotateX(-Math.PI / 2), ceilMat);
+    ceil.position.set(x0 + R.w / 2, WH, y0 + R.h / 2); g.add(ceil);
+    this.beams = [];
+    if (tier > 0) for (let x = 80; x < R.w; x += 160) this.beams.push(at(P('box', this.std('#e9ecef', 0.8), 6, 6, R.h, 0, WH - 3, 0), x, R.h / 2)); // tavan kirişleri (yalnızca 1. şahısta)
     // kuzey penceresi (gece/gündüz rengi değişir)
     this.roomWin = new THREE.MeshBasicMaterial({ color: '#8ecae6', toneMapped: false });
-    at(P('box', this.roomWin, 150, 60, 1, 0, 70, 0), R.w / 2 - 60, 0.5);
-    at(P('box', this.std('#ffffff', 0.6), 158, 6, 6, 0, 38, 0), R.w / 2 - 60, 3);
-    at(P('box', this.std('#ffffff', 0.6), 4, 60, 3, 0, 70, 0), R.w / 2 - 60, 1.5);
-    // halı
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(180, 120).rotateX(-Math.PI / 2), this.std('#9d4edd', 0.95));
-    at(rug, 330, 230).position.y = 1.2;
-    // yatak (sol üst)
+    const ww = tier === 0 ? 70 : 150;
+    at(P('box', this.roomWin, ww, tier === 0 ? 40 : 60, 1, 0, 70, 0), R.w / 2 - 60, 0.5);
+    at(P('box', this.std('#ffffff', 0.6), ww + 8, 6, 6, 0, tier === 0 ? 48 : 38, 0), R.w / 2 - 60, 3);
+    // tavan lambası (barakada çıplak ampul)
+    const bulb = this.std('#fff3c4', 0.3, 0, { emissive: '#ffd27a', emissiveIntensity: 1.2 });
+    at(P('cyl', this.std('#222', 0.6), 0.6, 22, 0.6, 0, WH - 11, 0), R.w / 2, R.h / 2);
+    at(P('sph', bulb, 5, 6, 5, 0, WH - 26, 0), R.w / 2, R.h / 2);
+    if (tier >= 2) at(P('cone', this.std('#d4a373', 0.7, 0, { side: THREE.DoubleSide }), 18, 12, 18, 0, WH - 20, 0), R.w / 2, R.h / 2);
+
+    if (tier === 0) {
+      // BARAKA: yer yatağı, battaniye, sandık + mum, kova
+      const bed = new THREE.Group();
+      bed.add(P('box', this.std('#d6ccc2', 0.95), 120, 8, 70, 0, 4, 0));
+      bed.add(P('box', this.std('#6a994e', 0.95), 80, 3, 72, 18, 9, 0));
+      bed.add(P('box', this.std('#f1faee', 0.9), 22, 6, 40, -44, 11, 0));
+      at(bed, 90, 100);
+      const crate = new THREE.Group();
+      crate.add(P('box', this.tex('wood', 40, 40, 40, { color: '#b08968' }), 44, 34, 44, 0, 17, 0));
+      crate.add(P('cyl', this.std('#fefae0', 0.6), 2.5, 9, 2.5, 6, 39, 4));
+      crate.add(P('sph', this.std('#ffb703', 0.4, 0, { emissive: '#ff9f1c', emissiveIntensity: 2 }), 1.6, 3, 1.6, 6, 45, 4));
+      at(crate, R.w * 0.55, R.h * 0.45);
+      at(P('cyl', this.std('#6c757d', 0.5, 0.6), 10, 20, 10, 0, 10, 0), R.w - 40, 40);
+      at(P('box', this.std('#bc6c25', 0.9), 60, 2, 40, 0, 1.4, 0), R.w * 0.55, R.h * 0.75);  // paspas
+    } else {
+      // halı
+      const rug = new THREE.Mesh(new THREE.PlaneGeometry(180, 120).rotateX(-Math.PI / 2), this.std(tier === 3 ? '#9b2226' : '#9d4edd', 0.95));
+      at(rug, R.w * 0.53, R.h * 0.52).position.y = 1.2;
+      // yatak (sol üst)
     const bed = new THREE.Group();
     bed.add(P('box', this.tex('wood', 120, 80, 60), 130, 18, 84, 0, 9, 0));
     bed.add(P('box', this.std('#f8f9fa', 0.8), 124, 10, 78, 0, 23, 0));
@@ -552,8 +646,8 @@ const View3D = {
     table.add(P('box', wood, 90, 4, 60, 0, 40, 0));
     for (const [x, z] of [[-40, -25], [40, -25], [-40, 25], [40, 25]]) table.add(P('box', wood, 4, 38, 4, x, 19, z));
     table.add(P('cyl', this.std('#e63946', 0.4), 6, 10, 6, 10, 47, 5));
-    at(table, 330, 190);
-    for (const [x, y, a] of [[330, 135, Math.PI / 2], [330, 245, -Math.PI / 2]]) {
+    at(table, R.w * 0.53, R.h * 0.43);
+    for (const [x, y, a] of [[R.w * 0.53, R.h * 0.43 - 55, Math.PI / 2], [R.w * 0.53, R.h * 0.43 + 55, -Math.PI / 2]]) {
       const ch = new THREE.Group();
       ch.add(P('box', wood, 26, 3, 26, 0, 24, 0));
       for (const [cx, cz] of [[-11, -11], [11, -11], [-11, 11], [11, 11]]) ch.add(P('box', wood, 3, 24, 3, cx, 12, cz));
@@ -568,40 +662,58 @@ const View3D = {
     k.add(P('box', this.std('#e63946', 0.3, 0, { emissive: '#ff0000', emissiveIntensity: 1 }), 2, 2, 1, -14, 64, 8.5));
     k.add(P('cyl', this.std('#ffffff', 0.4), 4, 7, 4, -20, 50, 6));
     k.add(P('box', this.std('#adb5bd', 0.3, 0.8), 40, 4, 26, 30, 47, 0));
-    at(k, 555, 35);
+    at(k, R.w - 65, 35);
     // buzdolabı, dolap
-    at(P('box', this.std('#dee2e6', 0.35, 0.4), 44, 110, 40, 0, 55, 0), 590, 110);
+    at(P('box', this.std('#dee2e6', 0.35, 0.4), 44, 110, 40, 0, 55, 0), R.w - 30, 110);
     const wr = new THREE.Group();
     wr.add(P('box', this.tex('wood', 50, 120, 50), 44, 110, 70, 0, 55, 0));
     wr.add(P('box', this.std('#d4a017', 0.3, 0.9), 2, 12, 2, -23, 55, 6));
     wr.add(P('box', this.std('#d4a017', 0.3, 0.9), 2, 12, 2, -23, 55, -6));
-    at(wr, 590, 300);
+    if (tier >= 2) at(wr, R.w - 30, R.h - 140);
+      if (tier >= 2) {
     // kanepe + televizyon
     const sofa = new THREE.Group(), fab = this.std('#457b9d', 0.95);
     sofa.add(P('box', fab, 110, 18, 44, 0, 14, 0));
     sofa.add(P('box', fab, 110, 30, 12, 0, 30, -18));
     for (const x of [-52, 52]) sofa.add(P('box', fab, 10, 26, 44, x, 20, 0));
-    at(sofa, 150, 360);
+    at(sofa, 150, R.h - 80);
     const tv = new THREE.Group();
     tv.add(P('box', this.tex('wood', 80, 20, 40), 90, 26, 30, 0, 13, 0));
     tv.add(P('box', this.std('#111111', 0.3, 0.4), 80, 46, 4, 0, 52, -6));
     this.tvMat = new THREE.MeshBasicMaterial({ color: '#4cc9f0', toneMapped: false });
     tv.add(P('box', this.tvMat, 74, 40, 1, 0, 52, -3.6));
-    at(tv, 150, 262, 0).rotation.y = Math.PI;
+    at(tv, 150, R.h - 178, 0).rotation.y = Math.PI;
     // bitki
     const pl = new THREE.Group();
     pl.add(P('cyl', this.std('#bc6c25', 0.8), 9, 18, 9, 0, 9, 0));
     for (let i = 0; i < 4; i++) pl.add(P(this.geos.foliage[i % 3], this.std('#40916c', 0.9, 0, { flatShading: true }), 12, 14, 12, (i - 1.5) * 5, 30 + i * 4, (i % 2) * 6));
-    at(pl, 470, 405);
-    // tavan lambası ışığı
-    this.roomLight = new THREE.PointLight(0xffe2b8, 1.1, 700, 1.2);
-    this.roomLight.position.set(x0 + R.w / 2, 110, y0 + R.h / 2);
+    at(pl, R.w - 150, R.h - 35);
+      }
+      if (tier >= 3) {
+        // VİLLA: şömine, kitaplık
+        const fp = new THREE.Group();
+        fp.add(P('box', this.tex('brick:#8d5524', 90, 80, 40), 90, 80, 30, 0, 40, 0));
+        fp.add(P('box', this.std('#111', 0.9), 50, 34, 4, 0, 22, 14));
+        fp.add(P('cone', this.std('#ff7b00', 0.4, 0, { emissive: '#ff5400', emissiveIntensity: 2 }), 12, 18, 6, 0, 16, 12));
+        fp.add(P('box', this.std('#f8f4ec', 0.6), 100, 5, 36, 0, 82, 0));
+        at(fp, R.w * 0.5, 16);
+        const bs = new THREE.Group(), cols = ['#e63946', '#457b9d', '#2a9d8f', '#f4a261', '#6d597a'];
+        bs.add(P('box', this.tex('wood', 30, 100, 40), 30, 100, 70, 0, 50, 0));
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) bs.add(P('box', this.std(cols[(r + k) % 5], 0.8), 18, 16, 6, 6, 12 + r * 24, -26 + k * 10));
+        at(bs, 16, R.h * 0.55);
+      }
+    }
+    // ışık
+    this.roomLight = new THREE.PointLight(tier === 0 ? 0xffc47a : 0xffe2b8, tier === 0 ? 0.8 : 1.1, 700 + tier * 100, 1.2);
+    this.roomLight.position.set(x0 + R.w / 2, WH - 30, y0 + R.h / 2);
     g.add(this.roomLight);
     // etiketler
     const sp = Home.spots();
-    for (const [txt, q] of [['😴 Yatak', sp.bed], ['☕ Kahve', sp.coffee], ['🚪 Çıkış', sp.exit]]) {
+    const labs = [['😴 Yatak', sp.bed], ['🚪 Çıkış', sp.exit]];
+    if (HOMES[tier].kitchen) labs.push(['☕ Kahve', sp.coffee]);
+    for (const [txt, q] of labs) {
       const l = this.label([txt], 70, { w: 256, h: 80, size: 46, bg: 'rgba(15,22,30,.78)' });
-      l.position.set(q.x, 105, q.y - (txt.includes('Çıkış') ? -10 : 30)); g.add(l);
+      l.position.set(q.x, Math.min(105, WH - 12), q.y - (txt.includes('Çıkış') ? -10 : 30)); g.add(l);
     }
     // dış görünmesin: odanın etrafı koyu zemin
     const dark = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2400).rotateX(-Math.PI / 2), this.std('#2b2d31', 1));
@@ -614,8 +726,9 @@ const View3D = {
     if (!this.room) return;
     this.room.visible = Home.inside;
     if (!Home.inside) return;
+    for (const b of this.beams || []) b.visible = this.mode === 1;
     this.roomWin.color.set(night > 0.5 ? '#16213e' : Weather.rain > 0.5 ? '#8d99ae' : '#8ecae6');
-    this.tvMat.color.setHSL((t * 0.05) % 1, 0.5, 0.45 + 0.1 * Math.sin(t * 7));
+    if (this.tvMat) this.tvMat.color.setHSL((t * 0.05) % 1, 0.5, 0.45 + 0.1 * Math.sin(t * 7));
     this.roomLight.intensity = Home.inside ? 0.9 + night * 0.6 : 0;
   },
 
@@ -872,6 +985,7 @@ const View3D = {
     }
     for (let y = (z.deco === 'beach' ? z.spawnTop + 60 : 60); y < WORLD.h; y += gap) { ring(-m, y, 0); ring(WORLD.w + m, y + gap / 2, Math.PI); }
     grp.add(this.makeMyHome());
+    grp.add(this.makeMarket());
     // sahil: su yüzeyi
     if (z.deco === 'beach') {
       const wl = Math.max(0, z.spawnTop - 40);
@@ -1133,8 +1247,9 @@ const View3D = {
     const [sx, sy] = FX.offset();
     if (Home.inside && this.mode !== 1) {
       // ev içi: tavansız "oyuncak ev" kamerası
-      const cx = clamp(p.x, ROOM.x0 + 160, ROOM.x0 + ROOM.w - 160);
-      const want = new THREE.Vector3(cx, 430, ROOM.y0 + ROOM.h + 250);
+      const k = Math.max(0.8, ROOM.w / 620);
+      const cx = clamp(p.x, ROOM.x0 + ROOM.w * 0.3, ROOM.x0 + ROOM.w * 0.7);
+      const want = new THREE.Vector3(cx, 430 * k, ROOM.y0 + ROOM.h + 250 * k);
       if (this.snapNext) cam.position.copy(want); else cam.position.lerp(want, 1 - Math.exp(-dt * 5));
       cam.lookAt(cx, 0, ROOM.y0 + ROOM.h * 0.48);
       this.yaw = -Math.PI / 2;

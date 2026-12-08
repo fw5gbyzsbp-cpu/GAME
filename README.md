@@ -69,9 +69,12 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
 - **Gün / gece & hava durumu**: bir gün 5 dakika. Gece ekran kararır, kamyon farları, istasyon ve tesis ışıkları aydınlatır;
   gece nadir çöp x2.5 daha sık ve tüm çöpler %25 daha değerli. Yağmurda yol tutuşu düşer (kolay drift), çöpler %50 daha hızlı doğar;
   fırtınada şimşek çakar ve gök gürler.
+- **Barakadan villaya**: oyuna barakada uyanarak başlarsın. Marketten Küçük Ev ($1.5K) → Müstakil Ev ($25K) → Villa ($500K) alınır;
+  her ev daha uzun/güçlü Dinç bonusu verir, Küçük Ev'den itibaren mutfakta kahve var. Ev prestijde kaybolmaz. Evlerin içinde tavan var (1. şahısta görünür).
+- **Market** (istasyonun batısı): ekipman, yükseltme, kozmetik ve ev yalnızca burada satın alınır (kapıda F). Panel her yerden açılıp göz atılabilir.
 - **Evin & enerji**: yürüdükçe ve sürdükçe enerji azalır (gece daha hızlı). %30'un altında yavaşlarsın.
   Evine gir (mini haritada 🏠, kapıda **F**): yatakta uyursan sabah 07:00 olur, enerji dolar, uyurken robotların
-  kazandığı para eklenir ve 2.5 dk **Dinç** olursun (çöpler +%20 değerli, +%8 hız). Mutfakta kahve: +35 enerji.
+  kazandığı para eklenir ve evine göre 1–5 dk **Dinç** olursun (çöpler +%10…+%30 değerli, +%8 hız). Mutfakta kahve: +35 enerji.
 - **Rozetler**: 28 başarım (toplama, combo, nadir çöp, ekipman, tesis, görev, gece, yağmurda drift, servet...). Her rozet kalıcı +%3 kazanç, prestijde kaybolmaz.
 - **Yükseltmeler**: Yarıçap, Hız, Kapasite, Güç, Doğma Hızı, Değer Çarpanı.
 - **Otomasyon**: Temizlik robotları, robot verimliliği, otomatik satış, çevrimdışı kazanç (en fazla 2 saat, %50).

@@ -46,7 +46,14 @@ const UI = {
       if (!b || b.disabled) return;
       Sfx.init();
       const id = b.dataset.id;
+      // ekipman, yükseltme, kozmetik ve ev yalnızca Market'te alınır
+      if (['upg', 'equip', 'cos', 'home'].includes(b.dataset.act) && !Home.atMarket() && !(b.dataset.act === 'cos' && Game.S.cos.owned.includes(id))) {
+        Sfx.error();
+        this.toast('🛒 Önce Markete git', 'Mini haritada 🛒 · istasyonun batısında. Kapıda F ile gir.');
+        return;
+      }
       switch (b.dataset.act) {
+        case 'home': Home.buyHome(); break;
         case 'upg': Game.buyUpgrade(id); break;
         case 'equip': Game.buyEquipment(+id); break;
         case 'zone': Game.unlockZone(+id); break;
@@ -141,6 +148,8 @@ const UI = {
         <li>⌨️ <b>WASD / ok tuşları</b>: baktığın yöne göre yürü (W ileri, S geri, A/D yana; WA/WD çapraz) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna. Telefonda: sol altta joystick, sağda ⤒ zıpla ve ✋ topla.</li>
         <li>🎯 <b>Tıklama</b>: nişangahtaki / imleçteki çöpü al (yoksa en yakın çöpü), çöp atana tıkla. Fare karakteri yürütmez.</li>
         <li>👆 <b>Başta çöpleri tıklayarak toplarsın</b> (fare basılıyken üzerinden geçtiklerin de süpürülür, <b>F</b>: en yakın çöp). <b>Otomatik Toplama</b> yükseltmesi ve El Arabası bunu otomatik yapar.</li>
+        <li>🛒 <b>Market</b> (istasyonun batısı): ekipman, yükseltme, kozmetik ve <b>ev</b> burada satın alınır. Kapıda <b>F</b>. Mağaza panelini her yerden açıp göz atabilirsin.</li>
+        <li>🛖 <b>Barakada başlarsın</b>: Küçük Ev → Müstakil Ev → Villa. Daha iyi ev = daha uzun ve güçlü Dinç bonusu; Küçük Ev'den itibaren mutfakta kahve.</li>
         <li>🧍 <b>Mahalle sakinleri</b> yere çöp atar (❗). Yakınına gidip <b>tıkla</b> ya da <b>F</b>: uyarırsın, çöpü sana x2 değerle verir ve bir süre çöp atmaz.</li>
         <li>🚛 <b>Kamyon sürerken:</b> W/S gaz-fren, A/D direksiyon. <b>Space</b> ya da <b>H</b>: korna!</li>
         <li>🏭 Kamyonu aldıktan sonra <b>Tesisim</b> sekmesinden arsa al, binalar ve kamyon garajı kur.</li>
@@ -328,10 +337,33 @@ const UI = {
     };
   },
 
+  marketNote() {
+    return Home.atMarket() ? '<div class="note market-ok">🛒 Market\'tesin: istediğini satın alabilirsin.</div>'
+      : '<div class="note market-note">🛒 Satın almak için <b>Market</b>\'e git (mini haritada 🛒, istasyonun batısı). Burada yalnızca göz atabilirsin.</div>';
+  },
+
   tab_equip() {
     const S = Game.S;
-    let key = `e${S.eqTier}|`;
-    let html = '<div class="sec-title">Ekipman Seviyeleri</div>';
+    let key = `e${S.eqTier}|h${S.home}|${Home.atMarket() ? 'M' : 'm'}`;
+    let html = this.marketNote();
+    // Evin
+    html += '<div class="sec-title">🏡 Evin</div>';
+    HOMES.forEach((hm, i) => {
+      const owned = i <= S.home, next = i === S.home + 1, can = next && S.money >= hm.cost;
+      key += can ? '1' : '0';
+      const tag = i === S.home ? '<span class="tag on">Yaşıyorsun</span>' : owned ? '<span class="tag">Sahip</span>' : '';
+      const btn = owned ? '' : next
+        ? `<button class="buy blue" data-act="home" ${can ? '' : 'disabled'}>${money(hm.cost)}</button>`
+        : `<button class="buy" disabled>🔒 ${money(hm.cost)}</button>`;
+      html += `<div class="card ${i === S.home ? 'active' : ''} ${can ? 'can' : ''} ${!owned && !next ? 'locked' : ''}">
+        <div class="icon">${hm.icon}</div>
+        <div class="info">
+          <div class="name">${hm.name} ${tag}</div>
+          <div class="desc">${hm.desc}</div>
+          <div class="stat">Uyuyunca ${Math.round(hm.rested / 60 * 10) / 10} dk Dinç · çöpler +%${Math.round(hm.bonus * 100)}${hm.kitchen ? ' · ☕ mutfak' : ''}</div>
+        </div>${btn}</div>`;
+    });
+    html += '<div class="sec-title">Ekipman Seviyeleri</div>';
     EQUIPMENT.forEach((eq, i) => {
       const owned = i <= S.eqTier, next = i === S.eqTier + 1, can = next && S.money >= eq.cost;
       key += can ? '1' : '0';
@@ -374,7 +406,7 @@ const UI = {
 
   tab_upg() {
     const S = Game.S;
-    let key = `u${S.eqTier}|${S.greenPoints}|`, html = '<div class="sec-title">Temel Yükseltmeler</div>';
+    let key = `u${S.eqTier}|${S.greenPoints}|${Home.atMarket() ? 'M' : 'm'}`, html = this.marketNote() + '<div class="sec-title">Temel Yükseltmeler</div>';
     for (const id in UPGRADES) {
       if (UPGRADES[id].group !== 'main') continue;
       const c = this.upgCard(id); key += c.k; html += c.h;
@@ -384,7 +416,7 @@ const UI = {
 
   tab_auto() {
     const S = Game.S;
-    let key = `a${S.eqTier}|`, html = '<div class="sec-title">Otomasyon (Idle)</div>';
+    let key = `a${S.eqTier}|${Home.atMarket() ? 'M' : 'm'}`, html = this.marketNote() + '<div class="sec-title">Otomasyon (Idle)</div>';
     for (const id in UPGRADES) {
       if (UPGRADES[id].group !== 'auto') continue;
       const c = this.upgCard(id); key += c.k; html += c.h;

@@ -18,6 +18,7 @@ const World = {
     const away = (x, y, m) => Math.hypot(x - STATION.x, y - STATION.y) > m;
     const HP = this.home = homePos(zone);
     const nearHome = (x, y, m) => Math.hypot(x - HP.x, y - HP.y) < m;
+    const MPx = marketPos().x, MPy = marketPos().y;
     const D = { flat: [], tall: [] };
     const blockers = [];
     const place = (minDist, r, tries = 30) => {
@@ -25,7 +26,8 @@ const World = {
         const x = R(80, W - 80), y = R(top + 40, H - 80);
         if (!away(x, y, Math.max(minDist, 470))) continue; // tesis alanını boş bırak
         if (this.onRoad(x, y, r)) continue;
-        if (nearHome(x, y, 300 + r)) continue;
+        if (nearHome(x, y, 380 + r)) continue;
+        if (Math.hypot(x - MPx, y - MPy) < 300 + r) continue;
         if (blockers.some(b => Math.hypot(b.x - x, b.y - y) < b.r + r + 30)) continue;
         return [x, y];
       }
@@ -98,7 +100,10 @@ const World = {
       }
     }
     // evin duvarları (kapı güneyde, önü boş)
-    blockers.push({ x: HP.x - 55, y: HP.y - 10, r: 72 }, { x: HP.x + 55, y: HP.y - 10, r: 72 });
+    blockers.push(...homeBlockers(HP, Game.S ? Game.S.home : 0));
+    // market
+    const MP = this.market = marketPos();
+    for (let x = -MARKET.W / 2 + 70; x <= MARKET.W / 2 - 70 + 1; x += (MARKET.W - 140) / 2) blockers.push({ x: MP.x + x, y: MP.y, r: 82 });
     this.deco = D;
     this.blockers = blockers.filter(b => b.r > 0);
   },
@@ -157,7 +162,8 @@ const World = {
         x = clamp(cx + Math.cos(a) * r, 50, WORLD.w - 50); y = clamp(cy + Math.sin(a) * r, Math.max(50, top), WORLD.h - 50);
       } else { x = rand(50, WORLD.w - 50); y = rand(Math.max(50, top), WORLD.h - 50); }
       if (Math.hypot(x - STATION.x, y - STATION.y) < 370) continue;
-      if (this.home && Math.hypot(x - this.home.x, y - this.home.y) < 200) continue;
+      if (this.home && Math.hypot(x - this.home.x, y - this.home.y) < 230) continue;
+      if (this.market && Math.hypot(x - this.market.x, y - this.market.y) < 200) continue;
       if (this.onRoad(x, y, 15)) continue;
       if (this.blockers.some(b => (b.x - x) ** 2 + (b.y - y) ** 2 < b.r * b.r)) continue;
       return [x, y];

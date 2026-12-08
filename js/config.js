@@ -211,7 +211,33 @@ const ENERGY = {
   restedBonus: 0.2,// Dinç iken çöp değeri +%20
 };
 // Ev içi (sanal koordinatlar, dünyanın dışında)
-const ROOM = { x0: -3600, y0: 400, w: 620, h: 440 };
+const ROOM = { x0: -3600, y0: 400, w: 620, h: 440 }; // w/h ev seviyesine göre değişir (Home.applyRoom)
+
+/* ---------------- Evin: barakadan villaya ---------------- */
+// W/D/H: dış ölçüler (ön cephe her zaman evin konumunun +85 güneyinde), rw/rh: iç oda
+const HOMES = [
+  { id: 'shack', name: 'Baraka', icon: '🛖', cost: 0, rested: 60, bonus: 0.10, kitchen: false, W: 150, D: 110, H: 78, rw: 400, rh: 300,
+    desc: 'Oluklu saçtan bir baraka: yer yatağı ve bir sandık. Her şeyin başladığı yer.' },
+  { id: 'small', name: 'Küçük Ev', icon: '🏠', cost: 1500, rested: 120, bonus: 0.15, kitchen: true, W: 200, D: 140, H: 92, rw: 520, rh: 380,
+    desc: 'Tek katlı sıcak bir ev: gerçek yatak, küçük mutfak ve kahve makinesi.' },
+  { id: 'house', name: 'Müstakil Ev', icon: '🏡', cost: 25000, rested: 180, bonus: 0.20, kitchen: true, W: 250, D: 170, H: 130, rw: 620, rh: 440,
+    desc: 'İki katlı bahçeli ev: geniş salon, kanepe, televizyon ve gardırop.' },
+  { id: 'villa', name: 'Villa', icon: '🏰', cost: 500000, rested: 300, bonus: 0.30, kitchen: true, W: 330, D: 200, H: 150, rw: 780, rh: 520,
+    desc: 'Havuzlu villa: şömine, kitaplık, büyük salon. En uzun ve en güçlü Dinç bonusu.' },
+];
+// evin dış duvarlarını kaplayan çarpışma daireleri
+function homeBlockers(hp, tier) {
+  const T = HOMES[tier] || HOMES[0], cz = hp.y + 85 - T.D / 2, r = T.D / 2;
+  const out = [];
+  for (let x = -T.W / 2 + r * 0.8; x <= T.W / 2 - r * 0.8 + 1; x += r * 0.8) out.push({ x: hp.x + x, y: cz, r });
+  if (out.length === 0) out.push({ x: hp.x, y: cz, r });
+  return out;
+}
+
+/* ---------------- Market: tüm alışveriş burada ---------------- */
+const MARKET = { W: 270, D: 160, H: 105 };
+function marketPos() { return { x: WORLD.w / 2 - 640, y: WORLD.h / 2 - 160 }; }
+function marketDoor() { const m = marketPos(); return { x: m.x, y: m.y + MARKET.D / 2 + 20 }; }
 
 /* ---------------- Mahalle sakinleri ---------------- */
 // Etrafta dolaşan insanlar arada bir yere çöp atar. Yakındayken onlara tıklarsan (ya da Space) uyarırsın:

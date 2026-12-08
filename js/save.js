@@ -6,7 +6,7 @@ const SAVE_KEY = 'copAvcisi.save.v1';
 
 function defaultState() {
   return {
-    v: 3,
+    v: 4,
     money: 0,
     runEarned: 0,       // bu prestij turunda kazanılan
     totalEarned: 0,     // tüm zamanlar
@@ -26,6 +26,7 @@ function defaultState() {
     ach: [],            // açılan rozetler (prestijde kalır)
     clock: 0.12,
     view: 0,
+    home: 0,            // ev seviyesi (HOMES): 0 baraka → 3 villa
     energy: 100,        // enerji (uyuyarak dolar)
     rested: 0,          // 'Dinç' bonusunun kalan süresi
     lastSave: Date.now(),
@@ -57,6 +58,8 @@ const Save = {
       if (st.v < 2) { if (st.eqTier === 3) st.eqTier = 4; st.v = 2; }
       // eski kayıtlar: maşadan ilerlemiş oyuncuya otomatik toplamayı hediye et
       if (st.v < 3) { if (st.eqTier > 0 || st.totalEarned > 200) st.upg.autoGrab = 1; st.v = 3; }
+      // v3 -> v4: evler seviyeli oldu; eski oyuncular zaten müstakil evde yaşıyordu
+      if (st.v < 4) { if (st.totalEarned > 200) st.home = Math.max(st.home, 2); st.v = 4; }
       return { state: st, fresh: false };
     } catch (e) {
       console.warn('Kayıt okunamadı', e);

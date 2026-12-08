@@ -90,17 +90,28 @@ const Render = {
 
   // 2D: evin üstten görünüşü
   drawHome(ctx) {
-    const h = Home.pos();
-    ctx.save(); ctx.translate(h.x, h.y);
-    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-118, -78, 244, 170);
-    ctx.fillStyle = '#efe6d6'; ctx.fillRect(-125, -85, 250, 170);
-    ctx.fillStyle = '#8d2f23'; ctx.fillRect(-132, -92, 264, 90); ctx.fillStyle = '#7a271d'; ctx.fillRect(-132, -2, 264, 90);
+    const h = Home.pos(), T = Home.tier(), W = T.W, D = T.D, cz = 85 - D / 2;
+    const roofs = ['#8a8f87', '#9b2226', '#8d2f23', '#3d405b'], roofs2 = ['#7a7f78', '#861f22', '#7a271d', '#33354d'];
+    ctx.save(); ctx.translate(h.x, h.y + cz);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-W / 2 + 7, -D / 2 + 7, W, D);
+    ctx.fillStyle = roofs[Game.S.home | 0]; ctx.fillRect(-W / 2 - 7, -D / 2 - 7, W + 14, D / 2 + 7);
+    ctx.fillStyle = roofs2[Game.S.home | 0]; ctx.fillRect(-W / 2 - 7, 0, W + 14, D / 2 + 7);
     ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2;
-    for (let y = -80; y < 88; y += 14) { ctx.beginPath(); ctx.moveTo(-132, y); ctx.lineTo(132, y); ctx.stroke(); }
-    ctx.fillStyle = '#5c4033'; ctx.fillRect(-18, 84, 36, 10);
-    ctx.fillStyle = '#d9c9a3'; ctx.fillRect(-20, 94, 40, 40);
-    ctx.font = '900 22px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText('🏠 EVİM', 0, 0); ctx.fillStyle = '#fff'; ctx.fillText('🏠 EVİM', 0, 0);
+    for (let y = -D / 2 + 5; y < D / 2 + 4; y += 14) { ctx.beginPath(); ctx.moveTo(-W / 2 - 7, y); ctx.lineTo(W / 2 + 7, y); ctx.stroke(); }
+    ctx.fillStyle = '#d9c9a3'; ctx.fillRect(-20, D / 2 + 9, 40, 40);
+    ctx.font = '900 20px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tx = `${T.icon} ${T.name.toUpperCase()}`;
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(tx, 0, 0); ctx.fillStyle = '#fff'; ctx.fillText(tx, 0, 0);
+    ctx.restore();
+    // market
+    const m = marketPos(), MW = MARKET.W, MD = MARKET.D;
+    ctx.save(); ctx.translate(m.x, m.y);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-MW / 2 + 7, -MD / 2 + 7, MW, MD);
+    ctx.fillStyle = '#d8dee4'; ctx.fillRect(-MW / 2, -MD / 2, MW, MD);
+    ctx.fillStyle = '#b5654a'; ctx.fillRect(-MW / 2, -MD / 2, MW, 10); ctx.fillRect(-MW / 2, MD / 2 - 10, MW, 10);
+    for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? '#ffffff' : '#2a9d8f'; ctx.fillRect(-MW / 2 + 10 + k * (MW - 20) / 8, MD / 2, (MW - 20) / 8, 26); }
+    ctx.font = '900 24px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText('🛒 MARKET', 0, 0); ctx.fillStyle = '#fff'; ctx.fillText('🛒 MARKET', 0, 0);
     ctx.restore();
   },
 
@@ -749,6 +760,7 @@ const Render = {
     const hp = Home.pos();
     ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('🏠', x + hp.x * k, y + hp.y * k);
+    { const mp = marketPos(); ctx.fillText('🛒', x + mp.x * k, y + mp.y * k); }
     ctx.fillStyle = '#4cc9f0';
     for (const d of G.drones) { circle(ctx, x + d.x * k, y + d.y * k, 2); ctx.fill(); }
     ctx.fillStyle = '#f4a261';
