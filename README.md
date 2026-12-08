@@ -40,6 +40,7 @@ js/weather.js     Gün/gece döngüsü, yağmur, şimşek, farlar ve ışık kat
 js/achievements.js Başarım rozetleri (her biri kalıcı +%3 kazanç)
 js/render.js      2D kamera ve çizimler, istasyon oku, mini harita
 js/view3d.js      3D görünüm: modeller, ışıklar, gölgeler, gece/yağmur, kamera modları
+js/tex3d.js       Prosedürel dokular (tuğla, oluklu metal, beton, pencereli cephe, kiremit...) ve geometri yardımcıları
 js/lib/three.min.js  Three.js r149 (MIT lisansı)
 js/ui.js          HUD güncellemesi, mağaza sekmeleri, toast, onay penceresi
 js/main.js        Başlatma + requestAnimationFrame döngüsü

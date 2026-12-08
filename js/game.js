@@ -65,6 +65,7 @@ const Game = {
   mps: 0,
   msgT: { lock: 0, full: 0, bump: 0, skid: 0, boost: 0, crash: 0, solar: 0 },
   cars: [],
+  facBlockers: [],
   fade: 0, fadeTarget: 0, pendingZone: -1,
   saveT: 0,
   collectLevel: 0,
@@ -93,6 +94,11 @@ const Game = {
 
   recalc() {
     this.stats = computeStats(this.S.upg, this.S.eqTier, this.S.greenPoints, this.S.facility);
+    // tesis binaları katıdır (içinden geçilmez)
+    const F = this.S.facility;
+    this.facBlockers = F.owned ? FACILITY.buildings.filter(b => F.lv[b.id] > 0).map(b => {
+      const [x, y] = plotPos(b); return { x, y, r: b.id === 'solar' ? 0 : 54 };
+    }).filter(b => b.r > 0) : [];
     this.computeFacMult();
     this.syncDrones();
     this.syncTrucks();
@@ -119,7 +125,7 @@ const Game = {
     this.sell.active = false;
     World.build(this.zone, i);
     const p = this.player;
-    p.x = STATION.x; p.y = STATION.y + 150; p.vx = p.vy = 0;
+    p.x = STATION.x + 65; p.y = STATION.y + 113; p.vx = p.vy = 0; p.angle = -2.1;
     this.drones.forEach((d, j) => this.resetDrone(d, j));
     this.trucks.forEach((tr, j) => this.resetTruck(tr, j));
     this.skids = []; this.skidPrev = {}; p.spd = 0; p.boostT = 0;
@@ -613,7 +619,7 @@ const Game = {
   // daire şeklinde engellerden dışarı it; çarpma hızını döndürür
   pushOut(o, r) {
     let hit = 0;
-    for (const b of World.blockers) {
+    for (const b of this.facBlockers.length ? World.blockers.concat(this.facBlockers) : World.blockers) {
       const dx = o.x - b.x, dy = o.y - b.y, m = b.r + r;
       if (Math.abs(dx) > m || Math.abs(dy) > m) continue;
       const d = Math.hypot(dx, dy);
@@ -933,7 +939,7 @@ const Game = {
       let steer = clamp(diff * 2.5, -1, 1);
       // önündeki engelden (ağaç, şemsiye...) kaçın
       const ax = tr.x + fx * 70, ay = tr.y + fy * 70;
-      for (const bl of World.blockers) {
+      for (const bl of this.facBlockers.length ? World.blockers.concat(this.facBlockers) : World.blockers) {
         if (Math.hypot(ax - bl.x, ay - bl.y) < bl.r + 32) {
           steer += fx * (bl.y - tr.y) - fy * (bl.x - tr.x) > 0 ? -1.4 : 1.4;
           break;
@@ -968,8 +974,9 @@ const Game = {
     const F = S.facility;
     if (F.owned) {
       const busy = this.facBusy > 0 ? 3 : 1;
+      if (View3D.active) View3D.busy = busy; // 3D'de duman bacalardan çıkar
       for (const b of FACILITY.buildings) {
-        if (!F.lv[b.id] || !['smelter', 'granule', 'press'].includes(b.id)) continue;
+        if (View3D.active || !F.lv[b.id] || !['smelter', 'granule', 'press'].includes(b.id)) continue;
         if (Math.random() < dt * 2.5 * busy) {
           const [x, y] = plotPos(b);
           FX.burst(x + 22, y - 40, b.id === 'smelter' ? 'rgba(90,90,90,.45)' : 'rgba(255,255,255,.5)', 1, 12, 14, { life: 1.8, up: 35, drag: 0.6 });
