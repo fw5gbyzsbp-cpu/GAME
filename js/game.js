@@ -543,8 +543,9 @@ const Game = {
     // önce sakinler: çöp atan birini uyar
     const n = this.npcAt(wx, wy);
     if (n && this.warnNpc(n)) return;
-    const best = this.trashAt(wx, wy, 34);
+    const best = this.trashAt(wx, wy, Input.locked ? 48 : 34);
     if (best) { this.tryGrab(best, true); this.swipeT = 0.08; }
+    else if (Input.locked && !this.isVehicle()) this.grabNearest();
   },
 
   trashAt(wx, wy, tol) {
@@ -727,11 +728,15 @@ const Game = {
       const tank = View3D.active;
       const bs = (p.boostT > 0 ? BOOST.mult : 1) * Home.speedMult();
       if (tank) {
-        // 3D: W/S ileri-geri, A/D dön (kamera arkadan takip eder)
-        const [fwd, turn] = Input.axes();
-        p.angle += turn * 3.0 * dt;
-        const f = fwd < 0 ? fwd * 0.6 : fwd;
-        tvx = Math.cos(p.angle) * f * st.speed * bs; tvy = Math.sin(p.angle) * f * st.speed * bs;
+        // 3D: hareket kameranın baktığı yöne göre. W ileri, S geri, A/D yana; çaprazlar serbest
+        const [fwd, side] = Input.axes();
+        const yaw = Home.inside && View3D.mode !== 1 ? -Math.PI / 2 : View3D.yaw;
+        const cx = Math.cos(yaw), cy = Math.sin(yaw);
+        let mx = cx * fwd - cy * side, my = cy * fwd + cx * side;
+        const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
+        const back = fwd < 0 && !side ? 0.8 : 1;
+        tvx = mx * st.speed * bs * back; tvy = my * st.speed * bs * back;
+        if (View3D.mode === 1 && !Home.inside) p.angle = yaw; // 1. şahısta gövde bakışla döner
       } else {
         const [dx, dy] = Input.keyDir();
         tvx = dx * st.speed * bs; tvy = dy * st.speed * bs;
@@ -742,7 +747,7 @@ const Game = {
       const sp = Math.hypot(p.vx, p.vy);
       p.moving = sp > 25;
       if (p.moving) {
-        if (!tank) p.angle = lerpAngle(p.angle, Math.atan2(p.vy, p.vx), 1 - Math.exp(-dt * 14));
+        if (!(tank && View3D.mode === 1 && !Home.inside)) p.angle = lerpAngle(p.angle, Math.atan2(p.vy, p.vx), 1 - Math.exp(-dt * 14));
         p.step += (dt * sp) / 11;
         if (Math.random() < (dt * sp) / 45) {
           FX.burst(p.x - Math.cos(p.angle) * 12, p.y - Math.sin(p.angle) * 12 + 8, 'rgba(255,255,255,.35)', 1, 30, 4, { life: 0.4 });

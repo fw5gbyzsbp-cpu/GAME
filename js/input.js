@@ -14,24 +14,52 @@ const Input = {
   MOVE_KEYS: { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] },
 
   init(canvas) {
-    // fare yalnızca tıklama/toplama içindir; karakteri hareket ettirmez
+    // Fare: 3D'de etrafa bakmak (kilitli imleç ya da sürükleme) + tıklayarak toplamak. Karakteri yürütmez.
+    this.canvas = canvas;
+    const lookable = () => View3D.active && !(Home.inside && View3D.mode !== 1);
+    const center = () => [window.innerWidth / 2, window.innerHeight / 2];
+    document.addEventListener('pointerlockchange', () => {
+      this.locked = document.pointerLockElement === canvas;
+      document.body.classList.toggle('locked', this.locked);
+      if (this.locked && !this.lockHintShown) { this.lockHintShown = true; UI.toast('🖱️ Fareyle etrafa bak', 'Tıkla: nişangahtaki çöpü al · Esc: imleci serbest bırak'); }
+    });
+    document.addEventListener('pointerlockerror', () => {
+      if (!this.lockFailed) UI.toast('🖱️ Bakmak için fareyi basılı tutup sürükle', 'Tıkla: çöp topla');
+      this.lockFailed = true;
+    });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('pointermove', (e) => {
-      this.sx = e.clientX; this.sy = e.clientY;
       this.pointerType = e.pointerType;
+      if (this.locked) { View3D.look(e.movementX, e.movementY); return; }
+      if (this.drag && this.drag.id === e.pointerId) {
+        const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
+        this.drag.x = e.clientX; this.drag.y = e.clientY;
+        this.drag.moved += Math.abs(dx) + Math.abs(dy);
+        if (this.drag.moved > 6 && lookable()) { this.drag.look = true; View3D.look(dx, dy, e.pointerType === 'mouse' ? 0.006 : 0.008); }
+      }
+      if (!this.drag || !this.drag.look) { this.sx = e.clientX; this.sy = e.clientY; }
       if (e.pointerType === 'mouse') this.inside = true;
     });
     canvas.addEventListener('pointerdown', (e) => {
       Sfx.init();
-      this.sx = e.clientX; this.sy = e.clientY;
       this.pointerType = e.pointerType;
-      this.inside = true; this.down = true;
-      Game.clickAt(e.clientX, e.clientY);
+      // masaüstü 3D: ilk tıklama fareyi kilitler (FPS gibi bakış)
+      if (e.pointerType === 'mouse' && lookable() && !this.locked && !this.lockFailed && e.button === 0 && canvas.requestPointerLock) {
+        try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { this.lockFailed = true; }); } catch (err) { this.lockFailed = true; }
+      }
+      if (this.locked) { [this.sx, this.sy] = center(); }
+      else { this.sx = e.clientX; this.sy = e.clientY; this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, look: e.button === 2 }; }
+      this.inside = true;
+      if (e.button === 2) return; // sağ tık: yalnızca bakış
+      this.down = true;
+      Game.clickAt(this.sx, this.sy);
     });
     window.addEventListener('pointerup', (e) => {
       this.down = false;
+      if (this.drag && this.drag.id === e.pointerId) this.drag = null;
       if (e.pointerType !== 'mouse') this.inside = false;
     });
-    window.addEventListener('pointercancel', () => { this.down = false; this.inside = false; });
+    window.addEventListener('pointercancel', () => { this.down = false; this.inside = false; this.drag = null; });
     canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') this.inside = false; });
 
     window.addEventListener('keydown', (e) => {
@@ -40,7 +68,8 @@ const Input = {
         this.keys[e.code] = true;
         if (e.code.startsWith('Arrow')) e.preventDefault();
       }
-      if (e.code === 'KeyV' && !e.repeat) View3D.cycle();
+      if (e.code === 'KeyV' && !e.repeat) { View3D.cycle(); if (View3D.mode === 2) this.unlock(); }
+      if ((e.code === 'KeyE' || e.code === 'KeyB') && !e.repeat) this.unlock();
       if (e.code === 'KeyF' && !e.repeat) { if (Home.prompt) Home.action(); else Game.grabNearest(); }
       if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) this.jump(); }
       if (e.code === 'KeyH' && !e.repeat) Game.horn();
@@ -50,6 +79,8 @@ const Input = {
     window.addEventListener('blur', () => { this.keys = {}; this.down = false; });
     this.initTouch();
   },
+
+  unlock() { if (this.locked && document.exitPointerLock) document.exitPointerLock(); },
 
   // Space: yürürken zıpla, araçtayken korna
   jump() {
@@ -87,7 +118,7 @@ const Input = {
     const l = Math.hypot(x, y);
     return l > 1 ? [x / l, y / l] : l > 0.12 ? [x, y] : [0, 0];
   },
-  // 3D / araç: ileri-geri ve dönüş (-1..1)
+  // 3D: ileri-geri ve yana (yürürken A/D yana kayar, araçta direksiyon) (-1..1)
   axes() {
     const K = this.keys;
     let fwd = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0) - this.joy.y;

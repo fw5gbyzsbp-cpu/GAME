@@ -14,7 +14,7 @@ const WALK_SCALE = 0.62;   // insan ≈ 1.8 m (1 m ≈ 21 birim)
 const View3D = {
   ok: false, mode: 0,
   renderer: null, scene: null, camera: null, canvas: null,
-  yaw: 0, zoom: 1, lastT: 0, snapNext: true,
+  yaw: 0, pitch: 0.38, lookOff: 0, lookIdle: 9, zoom: 1, lastT: 0, snapNext: true,
   zoneKey: null, facKey: '', meshes: new Map(),
   glowPool: [], mats: {}, geos: {},
   nightMats: [], lampGlows: [], smokers: [], smoke: [], smokeT: 0,
@@ -1111,12 +1111,24 @@ const View3D = {
   },
 
   /* ---------- kamera ---------- */
+  // fareyle bakış: dx/dy piksel
+  look(dx, dy, k = 0.0032) {
+    if (!this.active || (Home.inside && this.mode !== 1)) return;
+    if (Game.isVehicle()) { this.lookOff = (this.lookOff || 0) + dx * k; this.lookIdle = 0; }
+    else this.yaw += dx * k;
+    this.pitch = clamp(this.pitch + dy * k, -1.2, 1.3);
+  },
+
   updateCamera(dt) {
     const G = Game, p = G.player, veh = G.isVehicle(), cam = this.camera;
-    let target = p.angle;
-    if (!veh && !p.moving) target = this.yaw; // yürürken durunca kamera yönünü koru
-    const rate = this.snapNext ? 1 : 1 - Math.exp(-dt * (veh ? 4.5 : this.mode === 1 ? 9 : 3));
-    this.yaw = lerpAngle(this.yaw, target, rate);
+    if (this.snapNext && !Home.inside) { this.yaw = p.angle; this.lookOff = 0; }
+    if (veh) {
+      // araçta kamera kamyonu takip eder; fareyle etrafa bakınca bir süre sonra arkaya döner
+      this.lookIdle = (this.lookIdle || 0) + dt;
+      if (this.lookIdle > 1.3) this.lookOff = lerpAngle(this.lookOff || 0, 0, 1 - Math.exp(-dt * 2.5));
+      const rate = this.snapNext ? 1 : 1 - Math.exp(-dt * 4.5);
+      this.yaw = lerpAngle(this.yaw, p.angle + (this.lookOff || 0), rate);
+    }
     const fx = Math.cos(this.yaw), fy = Math.sin(this.yaw);
     const [sx, sy] = FX.offset();
     if (Home.inside && this.mode !== 1) {
@@ -1127,28 +1139,34 @@ const View3D = {
       cam.lookAt(cx, 0, ROOM.y0 + ROOM.h * 0.48);
       this.yaw = -Math.PI / 2;
     } else if (this.mode === 1) {
+      const pt = clamp(this.pitch, -1.2, 1.2);
       const fwd = veh ? 46 * TRUCK_SCALE : 4, h = (veh ? 60 * TRUCK_SCALE : 37) + (veh ? 0 : p.z || 0);
       cam.position.set(p.x + fx * fwd + sx * 0.3, h + sy * 0.3, p.y + fy * fwd);
-      cam.lookAt(p.x + fx * 320, h - (veh ? 80 : 45), p.y + fy * 320);
+      const c = Math.cos(pt) * 300;
+      cam.lookAt(cam.position.x + fx * c, cam.position.y - Math.sin(pt) * 300, cam.position.z + fy * c);
     } else {
-      const dist = (veh ? 300 : 135) * this.zoom, h = (veh ? 170 : 80) * this.zoom;
-      const want = new THREE.Vector3(p.x - fx * dist, h, p.y - fy * dist);
+      const pt = clamp(this.pitch, -0.05, 1.3);
+      const D = (veh ? 340 : 150) * this.zoom, th = (veh ? 45 : 30) + (p.z || 0);
+      let hd = Math.cos(pt) * D;
+      const want = new THREE.Vector3(p.x - fx * hd, Math.max(10, th + Math.sin(pt) * D), p.y - fy * hd);
       // kamera binanın içine girmesin: oyuncudan kameraya doğru ilerle, ilk binada dur
       const blk = G.facBlockers;
       if (blk.length) {
         for (let k = 1; k <= 14; k++) {
-          const f = k / 14, x = p.x - fx * dist * f, y = p.y - fy * dist * f;
+          const f = k / 14, x = p.x - fx * hd * f, y = p.y - fy * hd * f;
           if (blk.some(b => (x - b.x) ** 2 + (y - b.y) ** 2 < (b.r + 26) ** 2)) {
             const ff = Math.max(0.25, (k - 1) / 14);
-            want.set(p.x - fx * dist * ff, Math.max(h * ff, 70), p.y - fy * dist * ff);
+            want.set(p.x - fx * hd * ff, Math.max(10, th + Math.sin(pt) * D * ff), p.y - fy * hd * ff);
             break;
           }
         }
       }
       if (this.snapNext) cam.position.copy(want);
-      else cam.position.lerp(want, 1 - Math.exp(-dt * 8));
+      else cam.position.lerp(want, 1 - Math.exp(-dt * 14));
       cam.position.x += sx; cam.position.y += sy;
-      cam.lookAt(p.x + fx * 80, veh ? 45 : 22, p.y + fy * 80);
+      // ekran ortası (nişangah) karakterin biraz önündeki zemine denk gelsin
+      const ah = veh ? 160 : 85;
+      cam.lookAt(p.x + fx * ah, veh ? 20 : 8, p.y + fy * ah);
     }
     this.snapNext = false;
   },

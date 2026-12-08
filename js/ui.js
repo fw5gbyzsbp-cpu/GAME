@@ -137,8 +137,9 @@ const UI = {
     this.confirm(`<h3>♻️ Nasıl Oynanır?</h3>
       <ul>
         <li>🎥 <b>V</b> (ya da 🎥 düğmesi): kamera değiştir: <b>3. şahıs → 1. şahıs → 2D üstten</b>. Fare tekerleği yakınlaştırır.</li>
-        <li>⌨️ <b>WASD / ok tuşları</b>: yürü (3D'de W/S ileri-geri, A/D dön) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna. Telefonda: sol altta joystick, sağda ⤒ zıpla ve ✋ topla.</li>
-        <li>🖱️ <b>Fare</b> yalnızca tıklamak içindir: çöpe tıkla (basılı tutup gezdirince süpürür), çöp atana tıkla.</li>
+        <li>🖱️ <b>3D'de fareyle etrafa bak</b>: oyuna bir kez tıkla, fare kilitlenir (Esc ile bırak). Kilit açılmazsa fareyi basılı tutup sürükle (sağ tık da olur). Telefonda ekranı sürükle.</li>
+        <li>⌨️ <b>WASD / ok tuşları</b>: baktığın yöne göre yürü (W ileri, S geri, A/D yana; WA/WD çapraz) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna. Telefonda: sol altta joystick, sağda ⤒ zıpla ve ✋ topla.</li>
+        <li>🎯 <b>Tıklama</b>: nişangahtaki / imleçteki çöpü al (yoksa en yakın çöpü), çöp atana tıkla. Fare karakteri yürütmez.</li>
         <li>👆 <b>Başta çöpleri tıklayarak toplarsın</b> (fare basılıyken üzerinden geçtiklerin de süpürülür, <b>F</b>: en yakın çöp). <b>Otomatik Toplama</b> yükseltmesi ve El Arabası bunu otomatik yapar.</li>
         <li>🧍 <b>Mahalle sakinleri</b> yere çöp atar (❗). Yakınına gidip <b>tıkla</b> ya da <b>F</b>: uyarırsın, çöpü sana x2 değerle verir ve bir süre çöp atmaz.</li>
         <li>🚛 <b>Kamyon sürerken:</b> W/S gaz-fren, A/D direksiyon. <b>Space</b> ya da <b>H</b>: korna!</li>

@@ -12,10 +12,11 @@ Saf **Vanilla JS** + 3D için gömülü **Three.js** (js/lib/three.min.js, r149)
 ## Kontroller
 | Girdi | Eylem |
 |---|---|
-| WASD / ok tuşları | Yürü (3D: W/S ileri-geri, A/D dön · 2D: ekran yönleri) |
+| Fare (3D) | Etrafa bak: oyuna tıkla → fare kilitlenir (Esc bırakır); kilit yoksa basılı tutup sürükle / sağ tık sürükle; telefonda ekranı sürükle |
+| WASD / ok tuşları | Baktığın yöne göre yürü: W ileri, S geri, A/D yana, WA/WD çapraz (2D: ekran yönleri) |
 | Space | Zıpla (kamyondayken korna) |
 | F | Etkileşim: eve gir/çık, uyu, kahve; yoksa çöp atanı uyar / en yakın çöpü kap |
-| Fare tıklaması | Yalnızca toplama: çöpe tıkla, basılı tutup gezdirerek süpür, çöp atana tıkla (fare karakteri yürütmez) |
+| Tıklama | Nişangahtaki/imleçteki çöpü al (yoksa en yakını), çöp atana tıkla; fare karakteri yürütmez |
 | W/S + A/D (araçta) | Gaz/fren + direksiyon |
 | H | Korna 🚛 |
 | V / 🎥 | Kamera: 3. şahıs → 1. şahıs → 2D |

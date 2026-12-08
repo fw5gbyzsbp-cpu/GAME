@@ -227,3 +227,10 @@ body.is3d canvas#game { background: transparent; }
 .jump-btn { right: 26px; bottom: 120px; }
 .grab-btn { right: 110px; bottom: 96px; width: 58px; height: 58px; font-size: 24px; }
 body.touch .minimap-hide-touch { display: none; }
+
+/* ---- nişangah (fare kilitliyken) ---- */
+.crosshair { display: none; position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; z-index: 5; pointer-events: none; }
+.crosshair::before, .crosshair::after { content: ''; position: absolute; background: rgba(255,255,255,.9); box-shadow: 0 0 3px rgba(0,0,0,.6); }
+.crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+.crosshair::after { top: 8px; left: 0; height: 2px; width: 18px; }
+body.locked .crosshair { display: block; }
