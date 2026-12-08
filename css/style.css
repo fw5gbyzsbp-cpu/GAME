@@ -177,6 +177,23 @@ body.is3d canvas#game { background: transparent; }
   .tabs button span { display: none; }
 }
 
+/* Enerji & ev */
+.en-box { padding: 7px 14px; font-size: 12.5px; }
+.fill.en { background: linear-gradient(90deg, #ffd166, #7cff9b); }
+.en-box.low .fill.en { background: #ff5d73; }
+.en-box.low { animation: pulse 1s infinite; border-color: #ff5d73; }
+.en-box.rested .fill.en { background: linear-gradient(90deg, #4cc9f0, #b8f2ff); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 3px rgba(255,93,115,.35); } }
+.act-btn { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 8; pointer-events: auto;
+  padding: 12px 22px; border-radius: 16px; border: 2px solid #ffd166; background: rgba(15,22,30,.88); color: #fff;
+  font: 800 16px "Segoe UI", system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.act-btn:hover { background: rgba(40,55,70,.95); }
+.act-btn kbd { background: #ffd166; color: #111; border-radius: 6px; padding: 1px 7px; margin-left: 8px; font-size: 13px; }
+.act-btn.hidden { display: none; }
+.cam-hint { position: fixed; left: 14px; bottom: 70px; z-index: 6; pointer-events: none; font-size: 12px; color: #fff;
+  background: rgba(15,22,30,.82); border: 1px solid rgba(255,209,102,.5); border-radius: 10px; padding: 6px 10px; transition: opacity .6s; }
+.cam-hint.gone { opacity: 0; }
+
 /* Hava durumu */
 .wx { font-size: 12.5px; padding: 7px 14px; }
 .wx-head { display: flex; justify-content: space-between; font-weight: 800; }

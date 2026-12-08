@@ -105,7 +105,7 @@ const Game = {
   },
 
   totalMult() {
-    return this.stats.valueMult * this.zone.valueMult * this.stats.prestigeMult * Achievements.mult() * Weather.valueMult();
+    return this.stats.valueMult * this.zone.valueMult * this.stats.prestigeMult * Achievements.mult() * Weather.valueMult() * Home.valueMult();
   },
 
   addMoney(v, fromDrone = false) {
@@ -126,6 +126,7 @@ const Game = {
     World.build(this.zone, i);
     const p = this.player;
     p.x = STATION.x + 65; p.y = STATION.y + 113; p.vx = p.vy = 0; p.angle = -2.1;
+    Home.inside = false;
     this.drones.forEach((d, j) => this.resetDrone(d, j));
     this.trucks.forEach((tr, j) => this.resetTruck(tr, j));
     this.skids = []; this.skidPrev = {}; p.spd = 0; p.boostT = 0;
@@ -213,6 +214,7 @@ const Game = {
     N.sound = old.sound;
     N.cos = old.cos;
     N.ach = old.ach;
+    N.energy = 100;
     N.clock = old.clock;
     this.S = N;
     this.combo = { count: 0, timer: 0, mult: 1 };
@@ -541,7 +543,7 @@ const Game = {
   },
 
   /* ---------------- Ana güncelleme ---------------- */
-  isVehicle() { return !!EQUIPMENT[this.S.eqTier].vehicle; },
+  isVehicle() { return !Home.inside && !!EQUIPMENT[this.S.eqTier].vehicle; },
 
   updatePlayer(dt) {
     const p = this.player, st = this.stats;
@@ -557,18 +559,18 @@ const Game = {
         const fwd = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 0.6 : 0);
         const turn = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0);
         p.angle += turn * 3.3 * dt;
-        tvx = Math.cos(p.angle) * fwd * st.speed * bs; tvy = Math.sin(p.angle) * fwd * st.speed * bs;
+        tvx = Math.cos(p.angle) * fwd * st.speed * bs * Home.speedMult(); tvy = Math.sin(p.angle) * fwd * st.speed * bs * Home.speedMult();
       } else if (Input.keyMode) {
         const [dx, dy] = Input.keyDir();
         const bs = p.boostT > 0 ? BOOST.mult : 1;
-        tvx = dx * st.speed * bs; tvy = dy * st.speed * bs;
+        tvx = dx * st.speed * bs * Home.speedMult(); tvy = dy * st.speed * bs * Home.speedMult();
       } else if (Input.inside) {
         const [wx, wy] = Render.screenToWorld(Input.sx, Input.sy);
         const dx = wx - p.x, dy = wy - p.y, d = Math.hypot(dx, dy);
         if (d > 10) {
           const f = clamp((d - 10) / 60, 0, 1);
           const bs = p.boostT > 0 ? BOOST.mult : 1;
-          tvx = (dx / d) * st.speed * f * bs; tvy = (dy / d) * st.speed * f * bs;
+          tvx = (dx / d) * st.speed * f * bs * Home.speedMult(); tvy = (dy / d) * st.speed * f * bs * Home.speedMult();
         }
       }
       const k = 1 - Math.exp(-dt * 12);
@@ -610,6 +612,10 @@ const Game = {
         this.msgT.bump = 0.5;
       }
     }
+    if (Home.inside) { // ev içi sınırlar
+      p.x = clamp(p.x, ROOM.x0 + 22, ROOM.x0 + ROOM.w - 22); p.y = clamp(p.y, ROOM.y0 + 22, ROOM.y0 + ROOM.h - 22);
+      return;
+    }
     const minY = Math.max(20, this.zone.spawnTop - 30);
     const nx = clamp(p.x, 20, WORLD.w - 20), ny = clamp(p.y, minY, WORLD.h - 20);
     if (veh && (nx !== p.x || ny !== p.y)) p.spd *= 0.85;
@@ -619,7 +625,8 @@ const Game = {
   // daire şeklinde engellerden dışarı it; çarpma hızını döndürür
   pushOut(o, r) {
     let hit = 0;
-    for (const b of this.facBlockers.length ? World.blockers.concat(this.facBlockers) : World.blockers) {
+    const list = Home.inside && o === this.player ? Home.blockers : this.facBlockers.length ? World.blockers.concat(this.facBlockers) : World.blockers;
+    for (const b of list) {
       const dx = o.x - b.x, dy = o.y - b.y, m = b.r + r;
       if (Math.abs(dx) > m || Math.abs(dy) > m) continue;
       const d = Math.hypot(dx, dy);
@@ -648,7 +655,7 @@ const Game = {
         throttle = clamp((d - 40) / 160, 0, 1) * (Math.abs(diff) > 2 ? 0.5 : 1);
       }
     }
-    const max = st.speed * (p.boostT > 0 ? BOOST.mult : 1);
+    const max = st.speed * (p.boostT > 0 ? BOOST.mult : 1) * Home.speedMult();
     const target = throttle >= 0 ? throttle * max : throttle * max * 0.45;
     const braking = (p.spd > 30 && throttle < 0) || (p.spd < -30 && throttle > 0);
     const rate = braking ? 5 : throttle !== 0 ? 1.7 : 1.1;
@@ -1039,6 +1046,7 @@ const Game = {
     this.updateCars(dt);
     Missions.update(dt);
     Weather.update(dt);
+    Home.update(dt);
     Achievements.update(dt);
     const sol = this.solarRate();
     if (sol > 0) {

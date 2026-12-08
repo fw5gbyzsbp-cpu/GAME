@@ -22,6 +22,10 @@
         <div class="bar"><div id="bagFill" class="fill"></div></div>
         <div id="bagValue" class="bag-value">≈ $0</div>
       </div>
+      <div class="panel en-box" id="enBox">
+        <div class="bag-head"><span>⚡ Enerji</span><span id="enText">100%</span></div>
+        <div class="bar"><div id="enFill" class="fill en"></div></div>
+      </div>
       <div id="gp" class="panel gp hidden"></div>
       <div id="wx" class="panel wx"><div class="wx-head"><span id="wxClock">☀️ 08:00</span><span id="wxState">Açık</span></div><div id="wxFx" class="wx-fx"></div></div>
       <div id="mission" class="panel mission waiting">
@@ -64,6 +68,8 @@
   </aside>
 
   <div id="toast"></div>
+  <button id="actBtn" class="act-btn hidden"></button>
+  <div id="camHint" class="cam-hint">🎥 <b>V</b> ya da 🎥 düğmesi: 3. şahıs → <b>1. şahıs</b> → 2D</div>
 
   <div id="modal" class="modal hidden">
     <div class="modal-box">
@@ -88,6 +94,7 @@
   <script src="js/missions.js"></script>
   <script src="js/weather.js"></script>
   <script src="js/achievements.js"></script>
+  <script src="js/home.js"></script>
   <script src="js/render.js"></script>
   <script src="js/tex3d.js"></script>
   <script src="js/view3d.js"></script>

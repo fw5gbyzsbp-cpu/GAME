@@ -18,6 +18,7 @@ Saf **Vanilla JS** + 3D için gömülü **Three.js** (js/lib/three.min.js, r149)
 | WASD / ok tuşları | 2D: klavye ile hareket · 3D: W/S ileri-geri, A/D dön |
 | Çöpe tıkla | Toplama alanındaki çöpü anında kap |
 | W/S + A/D (araçta) | Gaz/fren + direksiyon (araç modunda fare de direksiyondur) |
+| F / ekrandaki düğme | Eve gir / çık, yatakta uyu, mutfakta kahve iç |
 | Space / H | Korna 🚛 |
 | E veya B | Mağazayı aç/kapa |
 | M | Ses aç/kapa |
@@ -38,6 +39,7 @@ js/game.js        Oyun mantığı: toplama, uçuş, çanta, satış, combo, robo
 js/missions.js    Süreli görevler (üretim, ilerleme, ödül)
 js/weather.js     Gün/gece döngüsü, yağmur, şimşek, farlar ve ışık katmanı
 js/achievements.js Başarım rozetleri (her biri kalıcı +%3 kazanç)
+js/home.js        Ev, enerji, uyku ve kahve
 js/render.js      2D kamera ve çizimler, istasyon oku, mini harita
 js/view3d.js      3D görünüm: modeller, ışıklar, gölgeler, gece/yağmur, kamera modları
 js/tex3d.js       Prosedürel dokular (tuğla, oluklu metal, beton, pencereli cephe, kiremit...) ve geometri yardımcıları
@@ -62,6 +64,9 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
 - **Gün / gece & hava durumu**: bir gün 5 dakika. Gece ekran kararır, kamyon farları, istasyon ve tesis ışıkları aydınlatır;
   gece nadir çöp x2.5 daha sık ve tüm çöpler %25 daha değerli. Yağmurda yol tutuşu düşer (kolay drift), çöpler %50 daha hızlı doğar;
   fırtınada şimşek çakar ve gök gürler.
+- **Evin & enerji**: yürüdükçe ve sürdükçe enerji azalır (gece daha hızlı). %30'un altında yavaşlarsın.
+  Evine gir (mini haritada 🏠, kapıda **F**): yatakta uyursan sabah 07:00 olur, enerji dolar, uyurken robotların
+  kazandığı para eklenir ve 2.5 dk **Dinç** olursun (çöpler +%20 değerli, +%8 hız). Mutfakta kahve: +35 enerji.
 - **Rozetler**: 26 başarım (toplama, combo, nadir çöp, ekipman, tesis, görev, gece, yağmurda drift, servet...). Her rozet kalıcı +%3 kazanç, prestijde kaybolmaz.
 - **Yükseltmeler**: Yarıçap, Hız, Kapasite, Güç, Doğma Hızı, Değer Çarpanı.
 - **Otomasyon**: Temizlik robotları, robot verimliliği, otomatik satış, çevrimdışı kazanç (en fazla 2 saat, %50).

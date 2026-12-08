@@ -25,7 +25,9 @@ function defaultState() {
     stats: { collected: 0, rare: 0, playTime: 0, bestCombo: 0, missions: 0, premium: 0, crashes: 0, night: 0, boosts: 0, rainDrift: 0 },
     ach: [],            // açılan rozetler (prestijde kalır)
     clock: 0.12,
-    view: 0,            // 0: 3. şahıs, 1: 1. şahıs, 2: 2D        // gün içi saat (0..1)
+    view: 0,
+    energy: 100,        // enerji (uyuyarak dolar)
+    rested: 0,          // 'Dinç' bonusunun kalan süresi            // 0: 3. şahıs, 1: 1. şahıs, 2: 2D        // gün içi saat (0..1)
     lastSave: Date.now(),
   };
 }

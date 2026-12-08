@@ -49,8 +49,10 @@ const Render = {
       Weather.draw(ctx);
       this.drawMinimap(ctx);
       if (G.fade > 0) { ctx.fillStyle = `rgba(8,12,16,${G.fade})`; ctx.fillRect(0, 0, this.w, this.h); }
+      this.drawSleep(ctx);
       return;
     }
+    if (View3D.ok && View3D.canvas.style.display !== 'none') View3D.canvas.style.display = 'none';
     ctx.fillStyle = G.zone.edge;
     ctx.fillRect(0, 0, this.w, this.h);
 
@@ -63,6 +65,7 @@ const Render = {
     World.drawGround(ctx, vx, vy, vw, vh, t);
     this.drawSkids(ctx);
     this.drawFacility(ctx, t);
+    this.drawHome(ctx);
     this.drawStation(ctx, t);
     this.drawTrash(ctx, t, vx, vy, vw, vh, false);
     this.drawCars(ctx, t);
@@ -81,6 +84,35 @@ const Render = {
       ctx.fillStyle = `rgba(8,12,16,${G.fade})`;
       ctx.fillRect(0, 0, this.w, this.h);
     }
+    this.drawSleep(ctx);
+  },
+
+  // 2D: evin üstten görünüşü
+  drawHome(ctx) {
+    const h = Home.pos();
+    ctx.save(); ctx.translate(h.x, h.y);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-118, -78, 244, 170);
+    ctx.fillStyle = '#efe6d6'; ctx.fillRect(-125, -85, 250, 170);
+    ctx.fillStyle = '#8d2f23'; ctx.fillRect(-132, -92, 264, 90); ctx.fillStyle = '#7a271d'; ctx.fillRect(-132, -2, 264, 90);
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2;
+    for (let y = -80; y < 88; y += 14) { ctx.beginPath(); ctx.moveTo(-132, y); ctx.lineTo(132, y); ctx.stroke(); }
+    ctx.fillStyle = '#5c4033'; ctx.fillRect(-18, 84, 36, 10);
+    ctx.fillStyle = '#d9c9a3'; ctx.fillRect(-20, 94, 40, 40);
+    ctx.font = '900 22px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText('🏠 EVİM', 0, 0); ctx.fillStyle = '#fff'; ctx.fillText('🏠 EVİM', 0, 0);
+    ctx.restore();
+  },
+
+  drawSleep(ctx) {
+    const a = Home.sleepDark();
+    if (a <= 0) return;
+    ctx.fillStyle = `rgba(5,8,20,${a})`; ctx.fillRect(0, 0, this.w, this.h);
+    ctx.globalAlpha = a;
+    ctx.font = '900 46px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#b8c4ff';
+    ctx.fillText('Z z z…', this.w / 2 + Math.sin(Game.time * 2) * 10, this.h / 2 - 20);
+    ctx.font = '700 18px "Segoe UI", system-ui, sans-serif'; ctx.fillStyle = '#e0e6ff';
+    ctx.fillText('Sabah oluyor…', this.w / 2, this.h / 2 + 26);
+    ctx.globalAlpha = 1;
   },
 
   /* ---------- Çöpler ---------- */
@@ -686,6 +718,9 @@ const Render = {
       ctx.fillRect(x + t.x * k - s / 2, y + t.y * k - s / 2, s, s);
     }
     ctx.fillStyle = '#2d6a4f'; ctx.fillRect(x + STATION.x * k - 4, y + STATION.y * k - 4, 8, 8);
+    const hp = Home.pos();
+    ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🏠', x + hp.x * k, y + hp.y * k);
     ctx.fillStyle = '#4cc9f0';
     for (const d of G.drones) { circle(ctx, x + d.x * k, y + d.y * k, 2); ctx.fill(); }
     ctx.fillStyle = '#f4a261';

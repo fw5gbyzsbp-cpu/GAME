@@ -192,3 +192,19 @@ const ACHIEVEMENTS = [
   { id: 'prest',   icon: '🌿', name: 'Yeniden Doğuş',     desc: 'İlk prestijini yap',               goal: 1,     val: S => S.prestigeCount },
   { id: 'hour',    icon: '⏰', name: 'Sadık Çöpçü',       desc: '1 saat oyna',                      goal: 3600,  val: S => Math.floor(S.stats.playTime) },
 ];
+
+/* ---------------- Ev & enerji ---------------- */
+// Oyuncunun evi her bölgede sağ üst köşede durur (kapı güneye bakar)
+function homePos(zone) { return { x: 2110, y: Math.max(300, (zone ? zone.spawnTop : 40) + 230) }; }
+const ENERGY = {
+  walk: 0.40,      // yürürken saniyede harcanan enerji
+  drive: 0.24,     // sürerken
+  idle: 0.05,      // dururken
+  nightMult: 1.4,  // gece daha çabuk yorulursun
+  low: 30,         // bunun altında yavaşlarsın
+  coffee: 35,      // kahve +enerji
+  restedTime: 150, // uyuduktan sonra "Dinç" süresi (sn)
+  restedBonus: 0.2,// Dinç iken çöp değeri +%20
+};
+// Ev içi (sanal koordinatlar, dünyanın dışında)
+const ROOM = { x0: -3600, y0: 400, w: 620, h: 440 };

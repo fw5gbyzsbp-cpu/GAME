@@ -229,6 +229,18 @@ const Sfx = (() => {
       noise(2.6, 0.55, 140, 0.7, 'lowpass', delay + 0.05);
       tone(55, 1.8, 'sine', 0.25, 35, delay + 0.05);
     },
+    door() {
+      noise(0.12, 0.25, 900, 1.2, 'bandpass');
+      tone(140, 0.18, 'sine', 0.2, 90, 0.05);
+      noise(0.08, 0.2, 300, 1, 'lowpass', 0.22);
+    },
+    sleep() {
+      [523, 440, 392, 330].forEach((f, i) => tone(f, 0.6, 'sine', 0.08, null, i * 0.35));
+    },
+    coffee() {
+      noise(0.6, 0.12, 1800, 2, 'bandpass');
+      tone(880, 0.15, 'sine', 0.06, 660, 0.6);
+    },
     achievement() {
       [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.2, 'triangle', 0.12, null, i * 0.07));
       [1568, 1976, 2349].forEach(f => tone(f, 0.8, 'sine', 0.06, null, 0.3));

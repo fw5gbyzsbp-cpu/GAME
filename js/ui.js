@@ -71,6 +71,8 @@ const UI = {
     E.btnSound.addEventListener('click', () => this.toggleSound());
     E.btnHelp.addEventListener('click', () => this.showHelp());
     E.btnView.addEventListener('click', () => { Sfx.init(); View3D.cycle(); });
+    document.getElementById('actBtn').addEventListener('click', () => Home.action());
+    setTimeout(() => document.getElementById('camHint').classList.add('gone'), 12000);
     document.getElementById('mSkip').addEventListener('click', () => { Sfx.init(); Missions.reroll(); });
     E.modalNo.addEventListener('click', () => this.closeModal());
     E.modalYes.addEventListener('click', () => { const f = this.modalYes; this.closeModal(); if (f) f(); });
@@ -144,6 +146,7 @@ const UI = {
         <li>🎯 Sol üstteki <b>görevleri</b> süresinde bitir, bonus para kazan (↻ ile görevi değiştir).</li>
         <li>🚗 Yollarda <b>trafik</b> var: arabalara çarparsan çantandaki çöplerin bir kısmı saçılır!</li>
         <li>⚡ Mavi <b>turbo pedlerinden</b> geçince hızlanırsın. Turuncu konilerle slalom yap.</li>
+        <li>⚡ <b>Enerji:</b> çalıştıkça azalır, bitince yavaşlarsın. Sağ üst köşedeki 🏠 <b>evine</b> gir (<b>F</b>), yatağa gidip <b>uyu</b>: sabah olur, enerjin dolar ve 2.5 dk <b>Dinç</b> (+%20 değer) olursun. Mutfakta kahve de var.</li>
         <li>🌙 <b>Gece</b> olunca ekran kararır, farların yanar. Gece nadir çöp daha çok çıkar ve çöpler <b>%25 daha değerli</b>!</li>
         <li>🌧️ <b>Yağmurda</b> yol kayar (daha kolay drift), sel daha çok çöp sürükler. Fırtınada şimşek çakar!</li>
         <li>🏅 <b>Rozetler</b> sekmesinden başarımlara bak: her rozet kalıcı <b>+%3</b> kazanç.</li>
@@ -188,6 +191,21 @@ const UI = {
     }
 
     this.updateMission();
+    // enerji ve ev etkileşimi
+    const S2 = Game.S, en = Math.round(S2.energy);
+    this.setText('enText', S2.rested > 0 ? `${en}% · Dinç ${Math.ceil(S2.rested)}sn` : en + '%');
+    const ew = en + '%';
+    if (this.cache.enW !== ew) { this.cache.enW = ew; document.getElementById('enFill').style.width = ew; }
+    const eb = document.getElementById('enBox');
+    eb.classList.toggle('low', S2.energy < ENERGY.low);
+    eb.classList.toggle('rested', S2.rested > 0);
+    const ab = document.getElementById('actBtn'), pr = Home.prompt;
+    const key = pr ? pr.text : '';
+    if (this.cache.act !== key) {
+      this.cache.act = key;
+      ab.classList.toggle('hidden', !pr);
+      if (pr) ab.innerHTML = `${pr.text}<kbd>F</kbd>`;
+    }
     this.wxT = (this.wxT || 0) - dt;
     if (this.wxT <= 0) {
       this.wxT = 0.5;
