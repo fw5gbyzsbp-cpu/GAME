@@ -33,60 +33,60 @@ const World = {
     };
 
     if (zone.deco === 'park') {
-      D.tufts = Array.from({ length: 800 }, () => [R(0, W), R(0, H), R(0.7, 1.3)]);
+      D.tufts = Array.from({ length: Math.round(800 * WORLD_AREA) }, () => [R(0, W), R(0, H), R(0.7, 1.3)]);
       const fc = ['#ffd6e0', '#fff3b0', '#ffffff', '#cdb4db', '#ffafcc'];
-      D.flowers = Array.from({ length: 160 }, () => [R(0, W), R(0, H), fc[Math.floor(rnd() * fc.length)]]);
+      D.flowers = Array.from({ length: Math.round(160 * WORLD_AREA) }, () => [R(0, W), R(0, H), fc[Math.floor(rnd() * fc.length)]]);
       D.trees = [];
-      for (let i = 0; i < 26; i++) { const p = place(280, 45); if (p) { const s = R(32, 52); D.trees.push([p[0], p[1], s]); blockers.push({ x: p[0], y: p[1], r: s * 0.9 }); } }
+      for (let i = 0; i < Math.round(26 * WORLD_AREA); i++) { const p = place(280, 45); if (p) { const s = R(32, 52); D.trees.push([p[0], p[1], s]); blockers.push({ x: p[0], y: p[1], r: s * 0.9 }); } }
       D.bushes = [];
-      for (let i = 0; i < 18; i++) { const p = place(240, 22); if (p) { D.bushes.push([p[0], p[1], R(16, 24)]); blockers.push({ x: p[0], y: p[1], r: 20 }); } }
+      for (let i = 0; i < Math.round(18 * WORLD_AREA); i++) { const p = place(240, 22); if (p) { D.bushes.push([p[0], p[1], R(16, 24)]); blockers.push({ x: p[0], y: p[1], r: 20 }); } }
       D.benches = [];
-      for (let i = 0; i < 6; i++) { const p = place(260, 30); if (p) { D.benches.push([p[0], p[1], rnd() < 0.5 ? 0 : Math.PI / 2]); blockers.push({ x: p[0], y: p[1], r: 32 }); } }
+      for (let i = 0; i < Math.round(8 * WORLD_AREA); i++) { const p = place(260, 30); if (p) { D.benches.push([p[0], p[1], rnd() < 0.5 ? 0 : Math.PI / 2]); blockers.push({ x: p[0], y: p[1], r: 32 }); } }
     } else if (zone.deco === 'beach') {
-      D.ripples = Array.from({ length: 260 }, () => [R(0, W), R(top, H), R(10, 22)]);
+      D.ripples = Array.from({ length: Math.round(260 * WORLD_AREA) }, () => [R(0, W), R(top, H), R(10, 22)]);
       const sc = ['#ffcad4', '#fff', '#f4d6b0', '#e9c46a'];
-      D.shells = Array.from({ length: 130 }, () => [R(0, W), R(top - 20, H), sc[Math.floor(rnd() * sc.length)], R(0, TAU)]);
+      D.shells = Array.from({ length: Math.round(130 * WORLD_AREA) }, () => [R(0, W), R(top - 20, H), sc[Math.floor(rnd() * sc.length)], R(0, TAU)]);
       D.umbrellas = [];
       const uc = [['#e63946', '#fff'], ['#2a9d8f', '#fff'], ['#ffb703', '#fb8500'], ['#4361ee', '#fff']];
-      for (let i = 0; i < 12; i++) { const p = place(260, 40); if (p) { D.umbrellas.push([p[0], p[1], R(34, 44), uc[i % uc.length], R(0, TAU)]); blockers.push({ x: p[0], y: p[1], r: 40 }); } }
+      for (let i = 0; i < Math.round(12 * WORLD_AREA); i++) { const p = place(260, 40); if (p) { D.umbrellas.push([p[0], p[1], R(34, 44), uc[i % uc.length], R(0, TAU)]); blockers.push({ x: p[0], y: p[1], r: 40 }); } }
       D.towels = [];
       const tc = ['#ff8fab', '#8ecae6', '#b5e48c', '#ffd166'];
-      for (let i = 0; i < 10; i++) { const p = place(220, 30); if (p) { D.towels.push([p[0], p[1], tc[i % tc.length], R(-0.4, 0.4)]); } }
+      for (let i = 0; i < Math.round(10 * WORLD_AREA); i++) { const p = place(220, 30); if (p) { D.towels.push([p[0], p[1], tc[i % tc.length], R(-0.4, 0.4)]); } }
       D.rocks = [];
-      for (let i = 0; i < 10; i++) { const p = place(220, 20); if (p) { D.rocks.push([p[0], p[1], R(12, 22)]); blockers.push({ x: p[0], y: p[1], r: 20 }); } }
+      for (let i = 0; i < Math.round(10 * WORLD_AREA); i++) { const p = place(220, 20); if (p) { D.rocks.push([p[0], p[1], R(12, 22)]); blockers.push({ x: p[0], y: p[1], r: 20 }); } }
     } else if (zone.deco === 'junk') {
-      D.cracks = Array.from({ length: 140 }, () => {
+      D.cracks = Array.from({ length: Math.round(140 * WORLD_AREA) }, () => {
         let x = R(0, W), y = R(0, H); const pts = [[x, y]];
         for (let k = 0; k < 4; k++) { x += R(-30, 30); y += R(-30, 30); pts.push([x, y]); }
         return pts;
       });
-      D.oils = Array.from({ length: 40 }, () => [R(0, W), R(0, H), R(18, 45), R(0, Math.PI)]);
+      D.oils = Array.from({ length: Math.round(40 * WORLD_AREA) }, () => [R(0, W), R(0, H), R(18, 45), R(0, Math.PI)]);
       D.tires = [];
-      for (let i = 0; i < 14; i++) { const p = place(260, 26); if (p) { D.tires.push([p[0], p[1], randInt(1, 3)]); blockers.push({ x: p[0], y: p[1], r: 26 }); } }
+      for (let i = 0; i < Math.round(14 * WORLD_AREA); i++) { const p = place(260, 26); if (p) { D.tires.push([p[0], p[1], randInt(1, 3)]); blockers.push({ x: p[0], y: p[1], r: 26 }); } }
       D.cars = [];
       const cc = ['#8d5a3b', '#6c757d', '#7f4f24', '#3d5a80', '#9d0208'];
-      for (let i = 0; i < 9; i++) { const p = place(300, 50); if (p) { D.cars.push([p[0], p[1], R(-0.5, 0.5), cc[i % cc.length]]); blockers.push({ x: p[0], y: p[1], r: 52 }); } }
+      for (let i = 0; i < Math.round(9 * WORLD_AREA); i++) { const p = place(300, 50); if (p) { D.cars.push([p[0], p[1], R(-0.5, 0.5), cc[i % cc.length]]); blockers.push({ x: p[0], y: p[1], r: 52 }); } }
       D.barrels = [];
       const bc = ['#e9c46a', '#2a9d8f', '#e76f51', '#457b9d'];
-      for (let i = 0; i < 16; i++) { const p = place(240, 14); if (p) { D.barrels.push([p[0], p[1], bc[i % bc.length]]); blockers.push({ x: p[0], y: p[1], r: 16 }); } }
+      for (let i = 0; i < Math.round(16 * WORLD_AREA); i++) { const p = place(240, 14); if (p) { D.barrels.push([p[0], p[1], bc[i % bc.length]]); blockers.push({ x: p[0], y: p[1], r: 16 }); } }
     } else if (zone.deco === 'plant') {
       D.conveyors = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < Math.round(6 * WORLD_AREA); i++) {
         const horiz = i % 2 === 0;
         const p = place(330, 90);
         if (p) { D.conveyors.push([p[0], p[1], horiz, R(160, 260)]); blockers.push({ x: p[0], y: p[1], r: 40 }); }
       }
-      D.puddles = Array.from({ length: 30 }, () => [R(0, W), R(0, H), R(15, 35)]);
+      D.puddles = Array.from({ length: Math.round(30 * WORLD_AREA) }, () => [R(0, W), R(0, H), R(15, 35)]);
       D.bins = [];
       const bc = ['#3a86ff', '#ffbe0b', '#38b000', '#8d99ae'];
-      for (let i = 0; i < 18; i++) { const p = place(260, 18); if (p) { D.bins.push([p[0], p[1], bc[i % bc.length]]); blockers.push({ x: p[0], y: p[1], r: 18 }); } }
+      for (let i = 0; i < Math.round(18 * WORLD_AREA); i++) { const p = place(260, 18); if (p) { D.bins.push([p[0], p[1], bc[i % bc.length]]); blockers.push({ x: p[0], y: p[1], r: 18 }); } }
     }
     // Parkur: turbo pedleri ve slalom konileri
     this.roadTop = Math.max(0, zone.spawnTop - 40);
     this.pads = [];
-    for (let i = 0; i < BOOST.pads; i++) { const p = place(470, 45); if (p) { this.pads.push({ x: p[0], y: p[1], a: R(0, TAU) }); blockers.push({ x: p[0], y: p[1], r: 0 }); } }
+    for (let i = 0; i < Math.round(BOOST.pads * 2); i++) { const p = place(470, 45); if (p) { this.pads.push({ x: p[0], y: p[1], a: R(0, TAU) }); blockers.push({ x: p[0], y: p[1], r: 0 }); } }
     D.cones = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 6; i++) {
       const p = place(470, 110);
       if (!p) continue;
       const a = R(0, TAU), ca = Math.cos(a), sa = Math.sin(a);
@@ -147,11 +147,15 @@ const World = {
     }
   },
 
-  randomSpot() {
+  // (cx, cy, r0, r1) verilirse o noktanın çevresindeki halkada bir yer seçer
+  randomSpot(cx, cy, r0, r1) {
     const top = this.zone.spawnTop + 20;
     let x = 0, y = 0;
     for (let i = 0; i < 12; i++) {
-      x = rand(50, WORLD.w - 50); y = rand(Math.max(50, top), WORLD.h - 50);
+      if (cx !== undefined) {
+        const a = Math.random() * TAU, r = rand(r0, r1);
+        x = clamp(cx + Math.cos(a) * r, 50, WORLD.w - 50); y = clamp(cy + Math.sin(a) * r, Math.max(50, top), WORLD.h - 50);
+      } else { x = rand(50, WORLD.w - 50); y = rand(Math.max(50, top), WORLD.h - 50); }
       if (Math.hypot(x - STATION.x, y - STATION.y) < 370) continue;
       if (this.home && Math.hypot(x - this.home.x, y - this.home.y) < 200) continue;
       if (this.onRoad(x, y, 15)) continue;

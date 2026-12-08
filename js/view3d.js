@@ -45,7 +45,7 @@ const View3D = {
     this.ok = true;
     const S = this.scene = new THREE.Scene();
     S.fog = new THREE.Fog(0xcfe8f3, 900, 2800);
-    this.camera = new THREE.PerspectiveCamera(60, 1, 4, 9000);
+    this.camera = new THREE.PerspectiveCamera(60, 1, 4, 13000);
     this.raycaster = new THREE.Raycaster();
     this.groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
@@ -280,9 +280,11 @@ const View3D = {
     return g;
   },
 
-  makeWalker() {
+  // o verilirse sıradan bir mahalle sakini (yelek/baret yok, saç var)
+  makeWalker(o) {
     const g = new THREE.Group();
-    const skin = this.std('#e0ac84', 0.7), pants = this.std('#24344d', 0.85), vest = this.std('#ff8a00', 0.6, 0, { emissive: '#ff6a00', emissiveIntensity: 0.08 });
+    const skin = this.std(o ? o.skin : '#e0ac84', 0.7), pants = this.std(o ? o.pants : '#24344d', 0.85);
+    const vest = o ? this.std(o.shirt, 0.85) : this.std('#ff8a00', 0.6, 0, { emissive: '#ff6a00', emissiveIntensity: 0.08 });
     const refl = this.std('#e9ecef', 0.25, 0.4, { emissive: '#ffffff', emissiveIntensity: 0.15 });
     const legs = [], arms = [];
     for (const z of [4.2, -4.2]) {
@@ -293,8 +295,10 @@ const View3D = {
     }
     g.add(this.part('box', this.std('#3d5a80', 0.8), 9, 8, 16, 0, 29, 0));         // kalça
     g.add(this.part('box', vest, 10.5, 19, 17, 0, 42, 0));                          // yelek
-    g.add(this.part('box', refl, 10.8, 2.4, 17.4, 0, 38, 0));
-    g.add(this.part('box', refl, 10.8, 2.4, 17.4, 0, 45, 0));
+    if (!o) {
+      g.add(this.part('box', refl, 10.8, 2.4, 17.4, 0, 38, 0));
+      g.add(this.part('box', refl, 10.8, 2.4, 17.4, 0, 45, 0));
+    }
     for (const z of [11, -11]) {
       const piv = new THREE.Group(); piv.position.set(0, 50, z);
       piv.add(this.part('box', vest, 5.5, 10, 5.5, 0, -5, 0));
@@ -304,8 +308,14 @@ const View3D = {
     }
     g.add(this.part('cyl', skin, 3, 3, 3, 0, 52.5, 0));
     g.add(this.part('sph', skin, 6.2, 7, 6.2, 0, 59, 0));
-    g.add(this.part('sph', this.std('#ffd60a', 0.35, 0.1), 7, 4.4, 7, 0, 63.5, 0)); // baret
-    g.add(this.part('cyl', this.std('#ffd60a', 0.35, 0.1), 7.8, 1, 7.8, 0.8, 62, 0));
+    if (o) {
+      const hair = this.std(o.hair, 0.9);
+      g.add(this.part('sph', hair, 6.6, 4.2, 6.6, -0.6, 62.5, 0));
+      if (o.female) g.add(this.part('box', hair, 4, 12, 11, -4.5, 57, 0));
+    } else {
+      g.add(this.part('sph', this.std('#ffd60a', 0.35, 0.1), 7, 4.4, 7, 0, 63.5, 0)); // baret
+      g.add(this.part('cyl', this.std('#ffd60a', 0.35, 0.1), 7.8, 1, 7.8, 0.8, 62, 0));
+    }
     g.add(this.part('box', this.std('#111', 0.3), 1, 1.4, 2, 6, 60, 2.2));
     g.add(this.part('box', this.std('#111', 0.3), 1, 1.4, 2, 6, 60, -2.2));
     const tool = new THREE.Group(); g.add(tool);
@@ -602,6 +612,8 @@ const View3D = {
 
   updateRoom(t, night) {
     if (!this.room) return;
+    this.room.visible = Home.inside;
+    if (!Home.inside) return;
     this.roomWin.color.set(night > 0.5 ? '#16213e' : Weather.rain > 0.5 ? '#8d99ae' : '#8ecae6');
     this.tvMat.color.setHSL((t * 0.05) % 1, 0.5, 0.45 + 0.1 * Math.sin(t * 7));
     this.roomLight.intensity = Home.inside ? 0.9 + night * 0.6 : 0;
@@ -612,7 +624,7 @@ const View3D = {
     const S = this.scene;
     this.lampMat = new THREE.MeshStandardMaterial({ color: '#fff3c4', roughness: 0.3, emissive: '#ffd27a', emissiveIntensity: 0 });
     // dünya dışı zemin
-    this.outer = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#3f7a37', roughness: 1 }));
+    this.outer = new THREE.Mesh(new THREE.PlaneGeometry(22000, 22000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#3f7a37', roughness: 1 }));
     this.outer.position.set(WORLD.w / 2, -1, WORLD.h / 2);
     this.outer.receiveShadow = true;
     S.add(this.outer);
@@ -726,8 +738,10 @@ const View3D = {
 
     // 2D zemini (yollar, çimen, su...) dokuya çiz; dama desenini kaldır, gren ve doğal lekeler ekle
     const c = document.createElement('canvas');
-    c.width = WORLD.w; c.height = WORLD.h;
+    const gk = Math.min(1, 3072 / Math.max(WORLD.w, WORLD.h)); // GPU belleği için doku boyutunu sınırla
+    c.width = Math.round(WORLD.w * gk); c.height = Math.round(WORLD.h * gk);
     const g = c.getContext('2d');
+    g.scale(gk, gk);
     const saved = World.deco, savedZone = World.zone;
     World.deco = Object.assign({}, saved, { trees: [], bushes: [], benches: [], rocks: [], umbrellas: [], cars: [], tires: [], barrels: [], bins: [], cones: [] });
     World.zone = Object.assign({}, savedZone, { ground2: savedZone.ground });
@@ -866,6 +880,7 @@ const View3D = {
       water.position.set(WORLD.w / 2, 3, wl - (wl + 7000) / 2);
       grp.add(water); this.water = water;
     } else this.water = null;
+    this.bakeStatic(grp);
     S.add(grp);
     this.facKey = '';
     this.snapNext = true;
@@ -1018,6 +1033,63 @@ const View3D = {
   },
 
   /* ---------- nesne havuzu ---------- */
+  // Sabit (hareket etmeyen) parçaları malzemeye göre tek mesh'te birleştir: geniş haritada
+  // yüzlerce ev/ağaç/lamba binlerce çizim çağrısı yerine birkaç düzine çağrıyla çizilir.
+  bakeStatic(root) {
+    root.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), m = new THREE.Matrix4();
+    const buckets = new Map();
+    root.traverse(o => {
+      if (!o.isMesh || o.isInstancedMesh || !o.visible || o === this.water || Array.isArray(o.material) || o.material.transparent) return;
+      const ga = o.geometry.attributes;
+      if (!ga.normal) return;
+      const attrs = ['position', 'normal'].concat(ga.uv ? ['uv'] : [], ga.color ? ['color'] : []);
+      const key = `${o.material.uuid}|${attrs}|${o.castShadow}|${o.receiveShadow}`;
+      let b = buckets.get(key);
+      if (!b) buckets.set(key, b = { mat: o.material, attrs, cast: o.castShadow, recv: o.receiveShadow, items: [] });
+      b.items.push(o);
+    });
+    let merged = 0;
+    for (const b of buckets.values()) {
+      if (b.items.length < 2) continue;
+      const arrays = {}, sizes = {};
+      for (const a of b.attrs) arrays[a] = [];
+      for (const o of b.items) {
+        m.multiplyMatrices(inv, o.matrixWorld);
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        g.applyMatrix4(m);
+        const flip = m.determinant() < 0; // aynalanmış parçalarda üçgen yönünü düzelt
+        for (const a of b.attrs) {
+          const src = g.attributes[a], n = sizes[a] = src.itemSize, arr = src.array, out = arrays[a];
+          if (!flip) for (let i = 0; i < src.count * n; i++) out.push(arr[i]);
+          else for (let v = 0; v < src.count; v += 3) for (const k of [0, 2, 1]) for (let c = 0; c < n; c++) out.push(arr[(v + k) * n + c]);
+        }
+        g.dispose();
+        o.parent.remove(o);
+        merged++;
+      }
+      const geo = new THREE.BufferGeometry();
+      for (const a of b.attrs) geo.setAttribute(a, new THREE.Float32BufferAttribute(arrays[a], sizes[a]));
+      geo.computeBoundingSphere();
+      const mesh = new THREE.Mesh(geo, b.mat);
+      mesh.castShadow = b.cast; mesh.receiveShadow = b.recv;
+      root.add(mesh);
+    }
+    this.bakeInfo = { merged, buckets: buckets.size };
+  },
+
+  // çöp atan sakinin başındaki ❗ işareti
+  flagMat() {
+    if (this.mats.flag) return this.mats.flag;
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ff3b55'; g.beginPath(); g.arc(32, 32, 28, 0, TAU); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#fff'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', 32, 35);
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+    return (this.mats.flag = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false }));
+  },
+
   sync(list, make, update) {
     const seen = this.seen;
     for (const o of list) {
@@ -1151,7 +1223,7 @@ const View3D = {
     const fogC = new THREE.Color('#cfe8f3').multiply(tint);
     this.scene.fog.color.copy(fogC);
     this.renderer.setClearColor(fogC);
-    this.scene.fog.near = 800 - rain * 450; this.scene.fog.far = 3200 - rain * 1400 - night * 900;
+    this.scene.fog.near = 1200 - rain * 600; this.scene.fog.far = 4600 - rain * 2000 - night * 1300;
     this.sky.position.copy(this.camera.position);
     this.hemi.intensity = 0.75 - night * 0.55 - rain * 0.2 + Weather.flash * 1.2;
     this.sun.intensity = Math.max(0.06, 2.0 - night * 1.9 - rain * 1.1);
@@ -1207,7 +1279,7 @@ const View3D = {
     }
 
     // toplama halkası
-    const r = G.stats.radius;
+    const r = G.stats.reach;
     this.ringMesh.position.x = this.ringFill.position.x = p.x;
     this.ringMesh.position.z = this.ringFill.position.z = p.y;
     this.ringMesh.scale.setScalar(r); this.ringFill.scale.setScalar(r);
@@ -1233,6 +1305,19 @@ const View3D = {
       m.position.set(tr.x, 0, tr.y); m.rotation.y = -tr.angle;
       m.userData.bar.material.emissiveIntensity = 0.4 + 0.8 * (Math.sin(t * 12) > 0 ? 1 : 0);
       for (const w of m.userData.wheels) w.rotation.z -= ((tr.spd || 0) * dt) / 12;
+    });
+    const far2n = 2600 * 2600;
+    this.sync(G.npcs.filter(n => (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < far2n), n => {
+      const m = this.makeWalker(n); m.scale.setScalar(WALK_SCALE * (n.kid ? 0.72 : 1));
+      const f = new THREE.Sprite(this.flagMat()); f.scale.set(26, 26, 1); f.position.y = 92; m.add(f); m.userData.flag = f;
+      return m;
+    }, (m, n) => {
+      m.position.set(n.x, n.moving ? Math.abs(Math.sin(n.step * 1.2)) * 1.2 : 0, n.y); m.rotation.y = -n.angle;
+      const u = m.userData, sw = n.moving ? Math.sin(n.step * 1.2) * 0.6 : 0;
+      u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw;
+      u.arms[0].rotation.z = n.throwT > 0 ? 1.6 * (n.throwT / 0.6) : -sw * 0.7; u.arms[1].rotation.z = sw * 0.7;
+      u.flag.visible = n.flag > 0;
+      if (n.flag > 0) u.flag.position.y = 92 + Math.sin(t * 6) * 4;
     });
     this.sync(G.drones, () => this.makeDrone(), (m, d) => {
       m.position.set(d.x, 70 + Math.sin(t * 3 + (d.ph || 0)) * 5, d.y);

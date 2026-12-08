@@ -6,14 +6,14 @@ const SAVE_KEY = 'copAvcisi.save.v1';
 
 function defaultState() {
   return {
-    v: 2,
+    v: 3,
     money: 0,
     runEarned: 0,       // bu prestij turunda kazanılan
     totalEarned: 0,     // tüm zamanlar
     greenPoints: 0,
     prestigeCount: 0,
     eqTier: 0,
-    upg: { radius: 0, speed: 0, capacity: 0, power: 0, spawn: 0, value: 0, drones: 0, droneSpeed: 0, autoSell: 0 },
+    upg: { autoGrab: 0, radius: 0, speed: 0, capacity: 0, power: 0, spawn: 0, value: 0, drones: 0, droneSpeed: 0, autoSell: 0 },
     zones: [true, false, false, false],
     facility: { owned: false, lv: { sorter: 0, granule: 0, smelter: 0, press: 0, ewaste: 0, garage: 0, silo: 0, qc: 0, solar: 0 } },
     cos: { paint: 'factory', horn: 'classic', exhaust: 'smoke', owned: ['paint:factory', 'horn:classic', 'exhaust:smoke'] },
@@ -22,12 +22,12 @@ function defaultState() {
     bagValue: 0,
     sound: true,
     droneRate: 0,
-    stats: { collected: 0, rare: 0, playTime: 0, bestCombo: 0, missions: 0, premium: 0, crashes: 0, night: 0, boosts: 0, rainDrift: 0 },
+    stats: { collected: 0, rare: 0, playTime: 0, bestCombo: 0, missions: 0, premium: 0, crashes: 0, night: 0, boosts: 0, rainDrift: 0, warned: 0 },
     ach: [],            // açılan rozetler (prestijde kalır)
     clock: 0.12,
     view: 0,
     energy: 100,        // enerji (uyuyarak dolar)
-    rested: 0,          // 'Dinç' bonusunun kalan süresi            // 0: 3. şahıs, 1: 1. şahıs, 2: 2D        // gün içi saat (0..1)
+    rested: 0,          // 'Dinç' bonusunun kalan süresi
     lastSave: Date.now(),
   };
 }
@@ -55,6 +55,8 @@ const Save = {
       const st = deepMerge(defaultState(), JSON.parse(raw));
       // v1 -> v2: eski 'Endüstriyel Mıknatıs' (3) artık 'Mega Kamyon' (4)
       if (st.v < 2) { if (st.eqTier === 3) st.eqTier = 4; st.v = 2; }
+      // eski kayıtlar: maşadan ilerlemiş oyuncuya otomatik toplamayı hediye et
+      if (st.v < 3) { if (st.eqTier > 0 || st.totalEarned > 200) st.upg.autoGrab = 1; st.v = 3; }
       return { state: st, fresh: false };
     } catch (e) {
       console.warn('Kayıt okunamadı', e);

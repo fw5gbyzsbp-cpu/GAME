@@ -13,13 +13,17 @@ function comboMultFor(n) {
 function computeStats(upg, tier, gp, fac) {
   const silo = fac && fac.owned ? fac.lv.silo : 0;
   const eq = EQUIPMENT[tier];
+  const radius = (50 + 6.5 * upg.radius) * eq.radius;
+  const auto = tier >= 1 || upg.autoGrab > 0;
   return {
-    radius: (50 + 6.5 * upg.radius) * eq.radius,
-    speed: 200 * (1 + 0.07 * upg.speed) * (eq.speedMult || 1),
+    radius,
+    auto,                                   // false: maşa ile tıklayarak toplanır
+    reach: auto ? radius : radius * 1.9,    // tıklayarak toplarken uzanabildiğin mesafe
+    speed: 235 * (1 + 0.07 * upg.speed) * (eq.speedMult || 1),
     capacity: Math.floor((15 + 8 * upg.capacity + 1.2 * upg.capacity * upg.capacity) * (eq.capMult || 1) * (1 + 0.15 * silo)),
     power: eq.power * (1 + 0.2 * upg.power),
-    spawnRate: 2.6 * Math.pow(1.15, upg.spawn),
-    maxTrash: Math.min(500, 90 + 13 * upg.spawn),
+    spawnRate: 4.2 * Math.pow(1.15, upg.spawn),
+    maxTrash: Math.min(900, Math.round((90 + 13 * upg.spawn) * 1.8)),
     valueMult: 1 + 0.3 * upg.value + 0.02 * upg.value * upg.value,
     drones: upg.drones,
     droneSpeed: 125 * (1 + 0.09 * upg.droneSpeed),
@@ -63,8 +67,9 @@ const Game = {
   sell: { active: false, acc: 0, total: 0, tickT: 0, step: 0 },
   income: { acc: 0, droneAcc: 0, t: 0, hist: [], droneHist: [] },
   mps: 0,
-  msgT: { lock: 0, full: 0, bump: 0, skid: 0, boost: 0, crash: 0, solar: 0 },
+  msgT: { far: 0, hint: 0, lock: 0, full: 0, bump: 0, skid: 0, boost: 0, crash: 0, solar: 0 },
   cars: [],
+  npcs: [],
   facBlockers: [],
   fade: 0, fadeTarget: 0, pendingZone: -1,
   saveT: 0,
@@ -85,7 +90,7 @@ const Game = {
       this.addMoney(gain);
       setTimeout(() => UI.toast(`🤖 Robot ve kamyonların sen yokken ${money(gain)} kazandı!`, `${fmtTime(away)} çevrimdışı`), 400);
     } else if (fresh) {
-      setTimeout(() => UI.toast('Fareyi hareket ettir, çöpleri topla!', 'Çanta dolunca ♻️ istasyona gidip sat'), 400);
+      setTimeout(() => UI.toast('👆 Çöplere tıklayarak topla!', 'Fareyle yürü · Space: en yakın çöp · Çanta dolunca ♻️ istasyonda sat'), 400);
     }
 
     window.addEventListener('beforeunload', () => Save.write(this.S));
@@ -131,6 +136,7 @@ const Game = {
     this.trucks.forEach((tr, j) => this.resetTruck(tr, j));
     this.skids = []; this.skidPrev = {}; p.spd = 0; p.boostT = 0;
     this.buildCars();
+    this.buildNpcs();
     const n = Math.floor(this.stats.maxTrash * 0.8);
     for (let k = 0; k < n; k++) this.spawnOne();
     for (const t of this.trash) t.born = this.time + Math.random() * 0.8; // sırayla "pop" ederek belirsinler
@@ -293,7 +299,11 @@ const Game = {
   /* ---------------- Çöpler ---------------- */
   spawnOne(x, y, type) {
     type = type || weightedPick(Weather.pool(this.zone.pool));
-    if (x === undefined) [x, y] = World.randomSpot();
+    if (x === undefined) {
+      // harita geniş: çöplerin bir kısmı oyuncunun çevresinde doğsun ki yoğunluk hissedilsin
+      const p = this.player;
+      [x, y] = (!Home.inside && Math.random() < 0.4) ? World.randomSpot(p.x, p.y, 260, 1100) : World.randomSpot();
+    }
     const tt = TRASH_TYPES[type];
     this.trash.push({
       type, x, y, prog: 0, state: 0, vx: 0, vy: 0,
@@ -343,6 +353,10 @@ const Game = {
       t.locked = false;
       const dx = p.x - t.x, dy = p.y - t.y, d2 = dx * dx + dy * dy;
       const tt = TRASH_TYPES[t.type];
+      if (!st.auto) {
+        if (d2 < st.reach * st.reach && d2 < nd) { nd = d2; nearest = t; }
+        continue;
+      }
       if (d2 < r2) {
         if (tt.tier > S.eqTier) { t.locked = true; lockedType = tt; continue; }
         if (free <= 0) { blockedFull = true; t.prog = Math.max(0, t.prog - dt); continue; }
@@ -360,6 +374,10 @@ const Game = {
           pulling++;
         }
       }
+    }
+    if (!st.auto) {
+      this.manualCollect(dt, nearest);
+      nearest = null;
     }
     if (nearest && free > 0) {
       nearest.prog += (st.power * dt) / TRASH_TYPES[nearest.type].hp;
@@ -432,7 +450,7 @@ const Game = {
       FX.shake(0.25);
       UI.comboBump();
     }
-    const v = this.premium(tt.value * this.totalMult() * c.mult * this.facMult[t.type], p.x, p.y, true);
+    const v = this.premium(tt.value * this.totalMult() * c.mult * this.facMult[t.type] * (t.bonus || 1), p.x, p.y, true);
     S.bagCount++;
     if (Weather.dark > 0.4) S.stats.night++;
     Missions.add('any');
@@ -520,26 +538,180 @@ const Game = {
 
   /* ---------------- Tıklama ---------------- */
   clickAt(sx, sy) {
+    if (Home.inside) return;
     const [wx, wy] = Render.screenToWorld(sx, sy);
-    const S = this.S, p = this.player;
-    let best = null, bd = 30 * 30;
+    // önce sakinler: çöp atan birini uyar
+    const n = this.npcAt(wx, wy);
+    if (n && this.warnNpc(n)) return;
+    const best = this.trashAt(wx, wy, 34);
+    if (best) { this.tryGrab(best, true); this.swipeT = 0.08; }
+  },
+
+  trashAt(wx, wy, tol) {
+    let best = null, bd = tol * tol;
     for (const t of this.trash) {
-      if (t.state !== 0) continue;
+      if (t.state !== 0 || t.dead) continue;
       const d2 = (t.x - wx) ** 2 + (t.y - wy) ** 2;
       if (d2 < bd) { bd = d2; best = t; }
     }
-    if (!best) return;
-    const tt = TRASH_TYPES[best.type];
-    if (Math.hypot(best.x - p.x, best.y - p.y) > this.stats.radius * 1.5) return;
-    if (tt.tier > S.eqTier) {
-      FX.text(best.x, best.y - 20, `🔒 ${EQUIPMENT[tt.tier].name} gerekli`, '#ffd166', 13);
-      Sfx.error();
-      return;
+    return best;
+  },
+
+  // tek bir çöpü elle kap; başarılıysa true
+  tryGrab(t, loud) {
+    const S = this.S, p = this.player, tt = TRASH_TYPES[t.type];
+    const reach = this.stats.auto ? this.stats.radius * 1.5 : this.stats.reach;
+    if (Math.hypot(t.x - p.x, t.y - p.y) > reach) {
+      if (loud && this.msgT.far <= 0) { FX.text(t.x, t.y - 20, 'Çok uzak — yaklaş', '#ffffff', 13); this.msgT.far = 1.2; }
+      return false;
     }
-    if (S.bagCount + this.flyingToPlayer >= this.stats.capacity) { Sfx.error(); return; }
-    this.launch(best, p);
-    FX.ring(best.x, best.y, '#ffffff', 30, 0.3);
+    if (tt.tier > S.eqTier) {
+      if (loud) { FX.text(t.x, t.y - 20, `🔒 ${EQUIPMENT[tt.tier].name} gerekli`, '#ffd166', 13); Sfx.error(); }
+      return false;
+    }
+    if (S.bagCount + this.flyingToPlayer >= this.stats.capacity) {
+      if (loud || this.msgT.full <= 0) { FX.text(p.x, p.y - 52, 'ÇANTA DOLU! ♻️ İstasyona git', '#ff5d73', 18); Sfx.error(); this.msgT.full = 2.5; }
+      return false;
+    }
+    this.launch(t, p);
+    FX.ring(t.x, t.y, '#ffffff', 30, 0.3);
     Sfx.click();
+    return true;
+  },
+
+  // Space / dokunma: erişimdeki en yakın çöpü (ya da çöp atan sakini) kap
+  grabNearest() {
+    if (Home.inside) return;
+    const p = this.player;
+    let bestN = null, bn = NPC.warnReach;
+    for (const n of this.npcs) if (n.flag > 0) { const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < bn) { bn = d; bestN = n; } }
+    if (bestN && this.warnNpc(bestN)) return;
+    // önüne bakan çöpler öncelikli
+    let best = null, bs = Infinity;
+    const reach = this.stats.auto ? this.stats.radius * 1.5 : this.stats.reach;
+    const fx = Math.cos(p.angle), fy = Math.sin(p.angle);
+    for (const t of this.trash) {
+      if (t.state !== 0 || t.dead) continue;
+      const dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy);
+      if (d > reach || TRASH_TYPES[t.type].tier > this.S.eqTier) continue;
+      const score = d * (1.6 - (dx * fx + dy * fy) / (d || 1) * 0.6);
+      if (score < bs) { bs = score; best = t; }
+    }
+    if (best) this.tryGrab(best, true);
+    else if (this.msgT.far <= 0) { FX.text(p.x, p.y - 44, 'Yakında çöp yok', '#ffffff', 13); this.msgT.far = 1.2; }
+  },
+
+  // tıklayarak toplama modu: fare basılıyken imlecin üzerinden geçtiği çöpler süpürülür
+  manualCollect(dt, nearest) {
+    const p = this.player;
+    this.swipeT = Math.max(0, (this.swipeT || 0) - dt);
+    if (Input.down && this.swipeT <= 0 && !this.isVehicle()) {
+      const [wx, wy] = Render.screenToWorld(Input.sx, Input.sy);
+      const t = this.trashAt(wx, wy, 42);
+      if (t && this.tryGrab(t, false)) this.swipeT = 0.12;
+    }
+    // ipucu: yeni oyuncuya ne yapacağını göster
+    if (nearest && this.S.stats.collected < 6 && this.msgT.hint <= 0) {
+      FX.text(nearest.x, nearest.y - 26, View3D.active && View3D.mode === 1 ? '👆 Space / tıkla' : '👆 Tıkla!', '#ffd166', 16);
+      this.msgT.hint = 2.2;
+    }
+  },
+
+  /* ---------------- Mahalle sakinleri ---------------- */
+  buildNpcs() {
+    const n = Math.round((NPC.count[this.zone.deco] || 8) * Math.min(2, WORLD_AREA / 1.6));
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    this.npcs = [];
+    for (let i = 0; i < n; i++) {
+      const [x, y] = World.randomSpot();
+      this.npcs.push({
+        id: i, x, y, tx: x, ty: y, angle: rand(0, TAU), step: 0, moving: false,
+        spd: rand(NPC.speed[0], NPC.speed[1]), idleT: rand(0, 3),
+        litterT: rand(3, NPC.litterEvery[1]), warned: 0, flag: 0, say: 0, throwT: 0, lastTrash: null,
+        shirt: pick(NPC.shirts), pants: pick(NPC.pants), skin: pick(NPC.skins), hair: pick(NPC.hairs),
+        female: Math.random() < 0.5, kid: Math.random() < 0.15,
+      });
+    }
+  },
+
+  npcAt(wx, wy) {
+    let best = null, bd = 40 * 40;
+    for (const n of this.npcs) {
+      const d2 = (n.x - wx) ** 2 + (n.y - wy) ** 2;
+      if (d2 < bd) { bd = d2; best = n; }
+    }
+    return best;
+  },
+
+  warnNpc(n) {
+    const p = this.player;
+    if (n.flag <= 0) return false;
+    if (Math.hypot(n.x - p.x, n.y - p.y) > NPC.warnReach) {
+      if (this.msgT.far <= 0) { FX.text(n.x, n.y - 50, 'Uyarmak için yaklaş', '#ffffff', 13); this.msgT.far = 1.2; }
+      return true;
+    }
+    n.flag = 0; n.warned = NPC.warnedFor; n.idleT = 1.6; n.moving = false;
+    n.angle = Math.atan2(p.y - n.y, p.x - n.x);
+    FX.text(n.x, n.y - 62, NPC.lines[Math.floor(Math.random() * NPC.lines.length)], '#ffffff', 15);
+    Sfx.click();
+    this.S.stats.warned++;
+    // attığı çöpü geri alıp sana verir (x2 değer)
+    const t = n.lastTrash;
+    if (t && !t.dead && t.state === 0 && this.S.bagCount + this.flyingToPlayer < this.stats.capacity) {
+      t.bonus = NPC.warnBonus;
+      this.launch(t, p);
+      FX.text(p.x, p.y - 70, `👮 Uyardın! x${NPC.warnBonus}`, '#7cff9b', 18, { big: true });
+    } else FX.text(p.x, p.y - 70, '👮 Uyardın!', '#7cff9b', 18);
+    n.lastTrash = null;
+    return true;
+  },
+
+  updateNpcs(dt) {
+    const p = this.player, st = this.stats;
+    const night = Weather.isNight();
+    for (const n of this.npcs) {
+      n.warned = Math.max(0, n.warned - dt);
+      n.flag = Math.max(0, n.flag - dt);
+      n.throwT = Math.max(0, n.throwT - dt);
+      if (n.idleT > 0) {
+        n.idleT -= dt; n.moving = false;
+        if (n.idleT <= 0) {
+          // yeni hedef: genelde yakın bir yer, bazen uzak
+          const [x, y] = Math.random() < 0.7 ? World.randomSpot(n.x, n.y, 150, 700) : World.randomSpot();
+          n.tx = x; n.ty = y;
+        }
+      } else {
+        const dx = n.tx - n.x, dy = n.ty - n.y, d = Math.hypot(dx, dy);
+        if (d < 12) { n.idleT = rand(1, 5); n.moving = false; }
+        else {
+          const sp = n.spd * (night ? 0.8 : 1) * (n.kid ? 1.25 : 1);
+          n.x += (dx / d) * sp * dt; n.y += (dy / d) * sp * dt;
+          n.angle = lerpAngle(n.angle, Math.atan2(dy, dx), 1 - Math.exp(-dt * 6));
+          n.step += (dt * sp) / 11; n.moving = true;
+        }
+      }
+      // oyuncuya ve engellere çarpma
+      const pdx = n.x - p.x, pdy = n.y - p.y, pd = Math.hypot(pdx, pdy), minD = this.isVehicle() ? 50 : 34;
+      if (!Home.inside && pd < minD && pd > 0.01) { n.x = p.x + (pdx / pd) * minD; n.y = p.y + (pdy / pd) * minD; }
+      this.pushOut(n, 10);
+      n.x = clamp(n.x, 30, WORLD.w - 30); n.y = clamp(n.y, this.zone.spawnTop + 10, WORLD.h - 30);
+      // çöp atma
+      if (n.warned <= 0) n.litterT -= dt * (night ? 0.6 : 1);
+      if (n.litterT <= 0) {
+        n.litterT = rand(NPC.litterEvery[0], NPC.litterEvery[1]);
+        if (this.trash.length < st.maxTrash + 40) {
+          const bx = n.x - Math.cos(n.angle) * 14, by = n.y - Math.sin(n.angle) * 14;
+          this.spawnOne(bx, by);
+          const t = this.trash[this.trash.length - 1];
+          t.litter = true;
+          n.lastTrash = t; n.throwT = 0.6;
+          const near = !Home.inside && Math.hypot(pdx, pdy) < 900;
+          n.flag = 7;
+          if (near) FX.text(n.x, n.y - 58, ['🙄', '😶', '🤷'][Math.floor(Math.random() * 3)] + ' attı!', '#ffb3c1', 13);
+        }
+      }
+      if (n.lastTrash && (n.lastTrash.dead || n.lastTrash.state !== 0)) { n.lastTrash = null; n.flag = 0; }
+    }
   },
 
   /* ---------------- Ana güncelleme ---------------- */
@@ -808,7 +980,7 @@ const Game = {
   },
 
   horn() {
-    if (!this.isVehicle()) return;
+    if (!this.isVehicle()) return this.grabNearest();
     Sfx.horn(this.S.cos.horn);
     const p = this.player;
     FX.ring(p.x, p.y, '#ffd166', 160, 0.5);
@@ -1044,6 +1216,7 @@ const Game = {
     this.updateDrones(dt);
     this.updateTrucks(dt);
     this.updateCars(dt);
+    this.updateNpcs(dt);
     Missions.update(dt);
     Weather.update(dt);
     Home.update(dt);

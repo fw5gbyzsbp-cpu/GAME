@@ -69,6 +69,7 @@ const Render = {
     this.drawStation(ctx, t);
     this.drawTrash(ctx, t, vx, vy, vw, vh, false);
     this.drawCars(ctx, t);
+    this.drawNpcs(ctx, t, vx, vy, vw, vh);
     this.drawRing(ctx, t);
     this.drawTrucks(ctx, t);
     this.drawDrones(ctx, t);
@@ -232,9 +233,33 @@ const Render = {
     ctx.lineCap = 'butt';
   },
 
+  /* ---------- Mahalle sakinleri (2D) ---------- */
+  drawNpcs(ctx, t, vx, vy, vw, vh) {
+    for (const n of Game.npcs) {
+      if (n.x < vx - 40 || n.x > vx + vw + 40 || n.y < vy - 60 || n.y > vy + vh + 40) continue;
+      const sc = n.kid ? 0.75 : 0.9, step = n.moving ? Math.sin(n.step) : 0;
+      ctx.save(); ctx.translate(n.x, n.y);
+      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(3, 10 * sc, 14 * sc, 8 * sc, 0, 0, TAU); ctx.fill();
+      if (n.flag > 0) {
+        const b = Math.sin(t * 8) * 3;
+        ctx.fillStyle = '#ff5d73'; circle(ctx, 0, -34 + b, 9); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, -33 + b);
+      }
+      ctx.rotate(n.angle); ctx.scale(sc, sc);
+      ctx.fillStyle = n.pants;
+      circle(ctx, -1 + step * 5, -6, 4); ctx.fill(); circle(ctx, -1 - step * 5, 6, 4); ctx.fill();
+      circle(ctx, 0, 0, 11); ctx.fillStyle = n.shirt; ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (n.throwT > 0) { ctx.strokeStyle = n.skin; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(-14, 14); ctx.stroke(); ctx.lineCap = 'butt'; }
+      circle(ctx, 1, 0, 6.5); ctx.fillStyle = n.skin; ctx.fill();
+      ctx.fillStyle = n.hair; ctx.beginPath(); ctx.arc(0, 0, 6.8, Math.PI / 2, -Math.PI / 2, true); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  },
+
   /* ---------- Toplama alanı ---------- */
   drawRing(ctx, t) {
-    const G = Game, p = G.player, eq = EQUIPMENT[G.S.eqTier], r = G.stats.radius;
+    const G = Game, p = G.player, eq = EQUIPMENT[G.S.eqTier], r = G.stats.reach;
     const full = G.S.bagCount >= G.stats.capacity;
     const col = full ? '#ff5d73' : eq.color;
     ctx.save();

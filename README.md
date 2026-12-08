@@ -16,10 +16,11 @@ Saf **Vanilla JS** + 3D için gömülü **Three.js** (js/lib/three.min.js, r149)
 | Fare tekerleği | 3D'de yakınlaştır / uzaklaştır |
 | Fare / dokunma | Karakter imlecin gösterdiği yere gider (3D'de zemindeki nokta) |
 | WASD / ok tuşları | 2D: klavye ile hareket · 3D: W/S ileri-geri, A/D dön |
-| Çöpe tıkla | Toplama alanındaki çöpü anında kap |
+| Çöpe tıkla | Erişimdeki çöpü kap (başta toplamanın tek yolu; fare basılıyken üzerinden geçtiklerin de süpürülür) |
+| Space | Yürürken: en yakın çöpü kap / çöp atanı uyar · Kamyonda: korna |
 | W/S + A/D (araçta) | Gaz/fren + direksiyon (araç modunda fare de direksiyondur) |
 | F / ekrandaki düğme | Eve gir / çık, yatakta uyu, mutfakta kahve iç |
-| Space / H | Korna 🚛 |
+| H | Korna 🚛 |
 | E veya B | Mağazayı aç/kapa |
 | M | Ses aç/kapa |
 
@@ -49,6 +50,9 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
 ```
 
 ## Mekanikler
+- **Tıklayarak başla**: Maşa ile çöpleri tek tek tıklayarak toplarsın. **Otomatik Toplama** yükseltmesi ($60) ve El Arabası ile sonrası otomatik toplar.
+- **Mahalle sakinleri**: etrafta dolaşan insanlar yere çöp atar (başlarında ❗). Yaklaşıp tıklarsan / Space: uyarırsın, çöpü sana x2 değerle verir ve 1 dk çöp atmaz.
+- **Geniş harita**: 4200×3000 (eskisinin ~3.3 katı); dekorlar alana göre ölçeklenir, çöplerin bir kısmı oyuncunun çevresinde doğar. 3D'de sabit nesneler malzemeye göre birleştirilir (performans).
 - **5 ekipman**: Maşa (yürüyerek, tek tek) → Çöp El Arabası (çoklu, ağır çöp) → Vakumlu El Arabası (çekim + e-atık)
   → **Çöp Kamyonu** (sürülebilir: gaz/fren/direksiyon, drift ve lastik izi, motor sesi, korna) → Mıknatıslı Mega Kamyon.
 - **Kendi Tesisin** (Çöp Kamyonu gerekli, arsa $60K): istasyonun etrafına 6 bina kurulur:
@@ -67,7 +71,7 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
 - **Evin & enerji**: yürüdükçe ve sürdükçe enerji azalır (gece daha hızlı). %30'un altında yavaşlarsın.
   Evine gir (mini haritada 🏠, kapıda **F**): yatakta uyursan sabah 07:00 olur, enerji dolar, uyurken robotların
   kazandığı para eklenir ve 2.5 dk **Dinç** olursun (çöpler +%20 değerli, +%8 hız). Mutfakta kahve: +35 enerji.
-- **Rozetler**: 26 başarım (toplama, combo, nadir çöp, ekipman, tesis, görev, gece, yağmurda drift, servet...). Her rozet kalıcı +%3 kazanç, prestijde kaybolmaz.
+- **Rozetler**: 28 başarım (toplama, combo, nadir çöp, ekipman, tesis, görev, gece, yağmurda drift, servet...). Her rozet kalıcı +%3 kazanç, prestijde kaybolmaz.
 - **Yükseltmeler**: Yarıçap, Hız, Kapasite, Güç, Doğma Hızı, Değer Çarpanı.
 - **Otomasyon**: Temizlik robotları, robot verimliliği, otomatik satış, çevrimdışı kazanç (en fazla 2 saat, %50).
 - **Combo**: 1.8 sn içinde art arda toplama → x2 (15), x3 (40), x5 (80).

@@ -3,6 +3,7 @@
  *  ARAYÜZ — HUD, mağaza paneli, toast, onay penceresi
  * ========================================================= */
 const STAT_FMT = {
+  autoGrab: (s) => (s.auto ? 'Açık' : 'Kapalı — tıklayarak topla'),
   radius: (s) => Math.round(s.radius) + ' px',
   speed: (s) => Math.round(s.speed),
   capacity: (s) => s.capacity,
@@ -137,6 +138,8 @@ const UI = {
       <ul>
         <li>🎥 <b>V</b> (ya da 🎥 düğmesi): kamera değiştir: <b>3. şahıs → 1. şahıs → 2D üstten</b>. Fare tekerleği yakınlaştırır.</li>
         <li><b>Fare / dokunma</b>: zemindeki noktayı göster, karakter oraya gider. <b>WASD</b>: 3D'de W/S ileri-geri, A/D dön.</li>
+        <li>👆 <b>Başta çöpleri tıklayarak toplarsın</b> (fare basılıyken üzerinden geçtiklerin de süpürülür, <b>Space</b>: en yakın çöp). <b>Otomatik Toplama</b> yükseltmesi ve El Arabası bunu otomatik yapar.</li>
+        <li>🧍 <b>Mahalle sakinleri</b> yere çöp atar (❗). Yakınına gidip <b>tıkla</b> ya da <b>Space</b>: uyarırsın, çöpü sana x2 değerle verir ve bir süre çöp atmaz.</li>
         <li>🚛 <b>Kamyon sürerken:</b> fare ile direksiyon, ya da W/S gaz-fren, A/D direksiyon. <b>Space</b>: korna!</li>
         <li>🏭 Kamyonu aldıktan sonra <b>Tesisim</b> sekmesinden arsa al, binalar ve kamyon garajı kur.</li>
         <li>Toplama alanındaki çöpler otomatik toplanır. Çöpe <b>tıklayarak</b> anında kapabilirsin.</li>

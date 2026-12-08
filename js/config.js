@@ -3,7 +3,8 @@
  *  OYUN VERİLERİ — tüm denge (balance) ayarları burada.
  * ========================================================= */
 
-const WORLD = { w: 2400, h: 1600 };
+const WORLD = { w: 4200, h: 3000 };
+const WORLD_AREA = (WORLD.w * WORLD.h) / (2400 * 1600); // eski haritaya göre alan oranı (dekor sayıları bununla ölçeklenir)
 const COMBO_WINDOW = 1.8;           // saniye: bu süre içinde yeni çöp toplanırsa combo devam eder
 const SAVE_INTERVAL = 5;            // saniye
 
@@ -84,6 +85,7 @@ const ZONES = [
 
 // group: 'main' -> Geliştir sekmesi, 'auto' -> Otomasyon sekmesi
 const UPGRADES = {
+  autoGrab:   { group: 'main', name: 'Otomatik Toplama', icon: '🫳', base: 60,   growth: 1,    max: 1,  desc: 'Maşa ile yakındaki çöpleri kendiliğinden toplarsın; artık tıklamak zorunda değilsin. (El arabası ve sonrası zaten otomatik toplar.)' },
   radius:     { group: 'main', name: 'Toplama Yarıçapı', icon: '⭕', base: 20,   growth: 1.45, max: 40, desc: 'Daha geniş alandan çöp topla.' },
   speed:      { group: 'main', name: 'Hareket Hızı',     icon: '👟', base: 15,   growth: 1.42, max: 30, desc: 'Haritada daha hızlı koş.' },
   capacity:   { group: 'main', name: 'Çanta Kapasitesi', icon: '🎒', base: 25,   growth: 1.5,  max: 50, desc: 'İstasyona gitmeden daha çok taşı.' },
@@ -138,8 +140,8 @@ const COS_LABELS = { paint: '🎨 Boya', horn: '📯 Korna', exhaust: '💨 Egzo
 
 /* ---------------- Trafik ve parkur ---------------- */
 const ROADS = {
-  h: { y: 1385, x0: -120, x1: WORLD.w + 120 },  // yatay yol (lane'ler y±24)
-  v: { x: 330, y1: WORLD.h + 120 },             // dikey yol (lane'ler x±24); üst ucu bölgeye göre
+  h: { y: WORLD.h - 215, x0: -120, x1: WORLD.w + 120 },  // yatay yol (lane'ler y±24)
+  v: { x: 420, y1: WORLD.h + 120 },             // dikey yol (lane'ler x±24); üst ucu bölgeye göre
   half: 50,                                      // yol yarı genişliği
   carsPerRoad: 4,
 };
@@ -171,6 +173,8 @@ const ACHIEVEMENTS = [
   { id: 'c100k',   icon: '🌍', name: 'Gezegen Koruyucu',  desc: '100.000 çöp topla',                goal: 1e5,   val: S => S.stats.collected },
   { id: 'combo50', icon: '🔥', name: 'Ateşli Eller',      desc: '50 combo yap',                     goal: 50,    val: S => S.stats.bestCombo },
   { id: 'combo150',icon: '⚡', name: 'Durdurulamaz',      desc: '150 combo yap',                    goal: 150,   val: S => S.stats.bestCombo },
+  { id: 'warn10',  icon: '👮', name: 'Mahalle Bekçisi',   desc: '10 kez çöp atanı uyar',            goal: 10,    val: S => S.stats.warned || 0 },
+  { id: 'warn100', icon: '🏅', name: 'Temiz Mahalle',     desc: '100 kez çöp atanı uyar',           goal: 100,   val: S => S.stats.warned || 0 },
   { id: 'rare10',  icon: '💎', name: 'Hazine Avcısı',     desc: '10 nadir çöp bul',                 goal: 10,    val: S => S.stats.rare },
   { id: 'rare200', icon: '👑', name: 'Altın Burun',       desc: '200 nadir çöp bul',                goal: 200,   val: S => S.stats.rare },
   { id: 'cart',    icon: '🛒', name: 'Tekerlekli',        desc: 'Çöp El Arabası al',                goal: 1,     val: S => +(S.eqTier >= 1) },
@@ -195,7 +199,7 @@ const ACHIEVEMENTS = [
 
 /* ---------------- Ev & enerji ---------------- */
 // Oyuncunun evi her bölgede sağ üst köşede durur (kapı güneye bakar)
-function homePos(zone) { return { x: 2110, y: Math.max(300, (zone ? zone.spawnTop : 40) + 230) }; }
+function homePos(zone) { return { x: WORLD.w / 2 + 910, y: Math.max(WORLD.h / 2 - 650, (zone ? zone.spawnTop : 40) + 230) }; }
 const ENERGY = {
   walk: 0.40,      // yürürken saniyede harcanan enerji
   drive: 0.24,     // sürerken
@@ -208,3 +212,20 @@ const ENERGY = {
 };
 // Ev içi (sanal koordinatlar, dünyanın dışında)
 const ROOM = { x0: -3600, y0: 400, w: 620, h: 440 };
+
+/* ---------------- Mahalle sakinleri ---------------- */
+// Etrafta dolaşan insanlar arada bir yere çöp atar. Yakındayken onlara tıklarsan (ya da Space) uyarırsın:
+// çöpü utanarak sana verirler (x2 değer) ve bir süre çöp atmazlar.
+const NPC = {
+  count: { park: 14, beach: 16, junk: 9, plant: 9 },
+  speed: [38, 62],
+  litterEvery: [9, 22],   // sn
+  warnReach: 230,         // uyarmak için en fazla uzaklık
+  warnedFor: 60,          // uyarılınca bu kadar süre çöp atmaz
+  warnBonus: 2,           // uyarıyla geri alınan çöpün değer çarpanı
+  shirts: ['#e63946', '#457b9d', '#2a9d8f', '#f4a261', '#8338ec', '#ffbe0b', '#06d6a0', '#ef476f', '#118ab2', '#6c757d'],
+  pants: ['#22223b', '#4a4e69', '#3d405b', '#6b4f3a', '#1d3557', '#2b2d42'],
+  skins: ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'],
+  hairs: ['#2b1d0e', '#4a2c17', '#a0522d', '#e6be8a', '#1b1b1b', '#9a9a9a'],
+  lines: ['Pardon! 😳', 'Kusura bakma!', 'Bir daha olmaz 🙈', 'Haklısın…', 'Pff, tamam 😒', 'Teşekkürler 👍'],
+};
