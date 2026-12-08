@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Çöp Avcısı — Geri Dönüşüm</title>
+  <meta name="claude:search" content="Üstten görünümlü 2D çöp toplama ve geri dönüşüm incremental oyunu. Oyuncu önce el arabasıyla yürüyerek, sonra sürülebilir bir çöp kamyonuyla çöp toplar, istasyonda satar, kendi geri dönüşüm tesisini inşa eder, trafikten kaçar, turbo pedleri ve süreli görevlerle uğraşır, kamyonunu boyar, yeni bölgeler açar ve prestij yapar. Canlı renkli vektörel canvas grafikleri, combo çarpanları, partiküller ve sentezlenmiş sesler. Idle / clicker / active collector türünde bir oyun.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-left">
+      <div class="panel money-box">
+        <div id="money" class="money">$0</div>
+        <div id="mps" class="mps">+$0/sn</div>
+      </div>
+      <div class="panel bag-box" id="bagBox">
+        <div class="bag-head"><span>🎒 Çanta</span><span id="bagText">0/15</span></div>
+        <div class="bar"><div id="bagFill" class="fill"></div></div>
+        <div id="bagValue" class="bag-value">≈ $0</div>
+      </div>
+      <div id="gp" class="panel gp hidden"></div>
+      <div id="mission" class="panel mission waiting">
+        <div class="m-head"><span>🎯 Görev</span><span id="mTime"></span><button id="mSkip" title="Başka görev (10 sn bekleme)">↻</button></div>
+        <div id="mText" class="m-text">Yeni görev geliyor…</div>
+        <div class="bar"><div id="mFill" class="fill m"></div></div>
+        <div class="m-foot"><span id="mProg"></span><span id="mReward"></span></div>
+      </div>
+    </div>
+    <div id="combo" class="combo hidden">
+      <div id="comboMult" class="combo-mult">x1</div>
+      <div id="comboCount" class="combo-count">0 combo</div>
+      <div class="combo-bar"><div id="comboFill"></div></div>
+    </div>
+  </div>
+
+  <div id="toolbar">
+    <button id="btnShop" title="Mağaza (E)">🛒</button>
+    <button id="btnSound" title="Ses (M)">🔊</button>
+    <button id="btnHelp" title="Nasıl oynanır?">❔</button>
+  </div>
+
+  <!-- Mağaza -->
+  <aside id="shop" class="open">
+    <div class="shop-head">
+      <div class="shop-title">♻️ Atölye</div>
+      <button id="btnClose" class="close" title="Kapat (E)">✕</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="equip" class="active">🧰<span>Ekipman</span><i class="dot"></i></button>
+      <button data-tab="upg">⬆️<span>Geliştir</span><i class="dot"></i></button>
+      <button data-tab="auto">🤖<span>Otomasyon</span><i class="dot"></i></button>
+      <button data-tab="fac">🏭<span>Tesisim</span><i class="dot"></i></button>
+      <button data-tab="zones">🗺️<span>Bölgeler</span><i class="dot"></i></button>
+      <button data-tab="prestige">🌿<span>Prestij</span><i class="dot"></i></button>
+    </nav>
+    <div id="shopBody" class="shop-body"></div>
+  </aside>
+
+  <div id="toast"></div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <div id="modalText"></div>
+      <div class="modal-btns">
+        <button id="modalNo" class="btn ghost">Vazgeç</button>
+        <button id="modalYes" class="btn">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/missions.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+'use strict';
+/* =========================================================
+ *  GİRİŞ NOKTASI — başlatma ve 60 FPS oyun döngüsü
+ * ========================================================= */
+(function boot() {
+  const canvas = document.getElementById('game');
+  Sprites.build();
+  Render.init(canvas);
+  Game.init();
+  Input.init(canvas);
+  UI.init();
+
+  let last = performance.now();
+  function frame(now) {
+    let dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0.05) dt = 0.05; // sekme arkaplandayken büyük sıçramaları engelle
+    Game.update(dt);
+    Render.draw();
+    UI.update(dt);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // Hata ayıklama için konsoldan erişim
+  window.Game = Game;
+})();

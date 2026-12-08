@@ -1,0 +1,60 @@
+# ♻️ Çöp Avcısı — Geri Dönüşüm (Incremental / Active Collector)
+
+Topla → sat → geliştir → otomatikleştir → yeni bölge aç → prestij.
+Saf **HTML5 Canvas + Vanilla JS**: derleme yok, bağımlılık yok, harici ses/görsel dosyası yok.
+
+## Çalıştırma
+`index.html` dosyasını tarayıcıda açman yeterli (dosyalar klasik `<script>` ile yüklenir, `file://` üzerinden çalışır).
+İstersen yerel sunucu da kullanabilirsin: `npx serve .` veya `python3 -m http.server`.
+
+## Kontroller
+| Girdi | Eylem |
+|---|---|
+| Fare / dokunma | Karakter imleci takip eder |
+| WASD / ok tuşları | Klavye ile hareket |
+| Çöpe tıkla | Toplama alanındaki çöpü anında kap |
+| W/S + A/D (araçta) | Gaz/fren + direksiyon (araç modunda fare de direksiyondur) |
+| Space / H | Korna 🚛 |
+| E veya B | Mağazayı aç/kapa |
+| M | Ses aç/kapa |
+
+## Dosya yapısı
+```
+index.html        HUD, mağaza paneli, modal iskeleti
+css/style.css     Arayüz stilleri (responsive, mobilde alt panel)
+js/config.js      TÜM denge verileri: çöpler, ekipman, bölgeler, yükseltmeler, combo, prestij
+js/utils.js       Matematik, sayı biçimlendirme ($1.2K, $3.4M), seeded RNG, çizim yardımcıları
+js/audio.js       Web Audio API sentez efektleri (pop, metal, cam, ching, vakum, upgrade, combo)
+js/save.js        localStorage kayıt / yükleme / silme
+js/effects.js     Partiküller, yüzen yazılar, ekran titremesi
+js/sprites.js     Çöp sprite'larını offscreen canvas'a bir kez çizip önbelleğe alır
+js/world.js       Bölge zemini, dekorlar, engeller, doğma noktaları, istasyon konumu
+js/input.js       Fare / dokunma / klavye
+js/game.js        Oyun mantığı: toplama, uçuş, çanta, satış, combo, robotlar, sürüş, tesis, trafik, kozmetik, prestij
+js/missions.js    Süreli görevler (üretim, ilerleme, ödül)
+js/render.js      Kamera ve tüm çizimler, istasyon oku, mini harita
+js/ui.js          HUD güncellemesi, mağaza sekmeleri, toast, onay penceresi
+js/main.js        Başlatma + requestAnimationFrame döngüsü
+```
+
+## Mekanikler
+- **5 ekipman**: Maşa (yürüyerek, tek tek) → Çöp El Arabası (çoklu, ağır çöp) → Vakumlu El Arabası (çekim + e-atık)
+  → **Çöp Kamyonu** (sürülebilir: gaz/fren/direksiyon, drift ve lastik izi, motor sesi, korna) → Mıknatıslı Mega Kamyon.
+- **Kendi Tesisin** (Çöp Kamyonu gerekli, arsa $60K): istasyonun etrafına 6 bina kurulur:
+  Ayrıştırma Bandı (tüm çöpler), Plastik Granül, Metal Eritme Fırını, Cam & Karton Presi, E-Atık Atölyesi
+  (malzemeye özel kalıcı değer çarpanları) ve Kamyon Garajı (çöp toplayıp tesise boşaltan otonom kamyonlar).
+- **Tesis genişletme** (dış halka): Depo Silosu (çanta +%15/sv, kamyon kasası +5/sv), Kalite Kontrol Hattı
+  (her çöpe %3.5/sv PREMIUM x3 şansı), Güneş Paneli Tarlası (pasif gelir + otonom kamyon hızı +%10/sv).
+- **Kamyon Atölyesi** (Ekipman sekmesi): 6 boya (gökkuşağı dahil), 5 korna, 6 egzoz efekti. Prestijde kaybolmaz.
+- **Trafik & parkur**: her bölgede bir yatay ve bir dikey yol, önünde oyuncu görünce fren yapıp korna çalan arabalar.
+  Arabaya çarparsan çantandaki çöplerin ~%15'i etrafa saçılır. Mavi turbo pedleri 2.5 sn hız verir; turuncu koni slalomları.
+- **Görevler**: sol üstte süreli hedefler (tür topla, X çöp topla, combo, tek satışta $, nadir çöp, drift, turbo).
+  Ödül = tahmini emek × ortalama çöp değeri × 2.5. ↻ ile görev değiştirilebilir (10 sn bekleme).
+- **Yükseltmeler**: Yarıçap, Hız, Kapasite, Güç, Doğma Hızı, Değer Çarpanı.
+- **Otomasyon**: Temizlik robotları, robot verimliliği, otomatik satış, çevrimdışı kazanç (en fazla 2 saat, %50).
+- **Combo**: 1.8 sn içinde art arda toplama → x2 (15), x3 (40), x5 (80).
+- **Bölgeler**: Park (x1) → Sahil (x3) → Hurdalık (x9) → Organize Sanayi Bölgesi (x25).
+- **Prestij**: Organize Sanayi açıldıktan sonra sıfırla, `floor(sqrt(tur kazancı / 200K))` Yeşil Puan kazan; her puan +%25 kalıcı gelir.
+- **Nadir çöpler**: Elektronik Atık (parlar) ve Altın Çöp (25 sn sonra kaybolur).
+
+Dengeyi değiştirmek için genellikle sadece `js/config.js` (ve `computeStats` içinde `js/game.js`) yeterli.
