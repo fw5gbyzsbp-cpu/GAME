@@ -162,6 +162,8 @@ const Sfx = (() => {
       tone(900, 0.05, 'sine', 0.05, 1500);
     },
     click() { tone(1200, 0.04, 'sine', 0.06, 800); },
+    jump() { tone(300, 0.16, 'triangle', 0.07, 620); },
+    land() { tone(140, 0.07, 'sine', 0.06, 90); },
     vacuum(level, tier) {
       if (!vacGain) return;
       const t = ctx.currentTime;

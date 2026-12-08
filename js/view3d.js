@@ -1127,7 +1127,7 @@ const View3D = {
       cam.lookAt(cx, 0, ROOM.y0 + ROOM.h * 0.48);
       this.yaw = -Math.PI / 2;
     } else if (this.mode === 1) {
-      const fwd = veh ? 46 * TRUCK_SCALE : 4, h = veh ? 60 * TRUCK_SCALE : 37;
+      const fwd = veh ? 46 * TRUCK_SCALE : 4, h = (veh ? 60 * TRUCK_SCALE : 37) + (veh ? 0 : p.z || 0);
       cam.position.set(p.x + fx * fwd + sx * 0.3, h + sy * 0.3, p.y + fy * fwd);
       cam.lookAt(p.x + fx * 320, h - (veh ? 80 : 45), p.y + fy * 320);
     } else {
@@ -1272,7 +1272,9 @@ const View3D = {
       u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw;
       const cart = S.eqTier > 0 && !Home.inside;
       u.arms[0].rotation.z = cart ? -1.0 : -sw * 0.8; u.arms[1].rotation.z = cart ? -1.0 : sw * 0.8;
-      pm.position.y = p.moving ? Math.abs(Math.sin(p.step * 1.2)) * 1.6 : 0;
+      const air = p.z || 0;
+      pm.position.y = air + (p.moving && air <= 0 ? Math.abs(Math.sin(p.step * 1.2)) * 1.6 : 0);
+      if (air > 0) { u.legs[0].rotation.z = 0.5; u.legs[1].rotation.z = -0.3; u.arms[0].rotation.z = u.arms[1].rotation.z = -2.2; }
       this.head.intensity = 0;
       this.walkLight.intensity = Home.inside ? 0 : night * 1.5;
       this.walkLight.position.set(p.x, 80, p.y);

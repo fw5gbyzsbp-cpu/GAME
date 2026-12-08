@@ -306,6 +306,8 @@ const Render = {
     }
     ctx.fillStyle = 'rgba(0,0,0,.25)';
     ctx.beginPath(); ctx.ellipse(3, 12, eq.kind === 'tongs' ? 18 : 30, 10, 0, 0, TAU); ctx.fill();
+    const air = p.z || 0;
+    if (air > 0) { ctx.translate(0, -air * 0.55); ctx.scale(1 + air / 400, 1 + air / 400); }
     ctx.rotate(p.angle);
     const step = p.moving ? Math.sin(p.step) : 0;
 
@@ -722,7 +724,8 @@ const Render = {
   drawMinimap(ctx) {
     const G = Game;
     const mw = this.w < 760 ? 120 : 170, mh = (mw * WORLD.h) / WORLD.w;
-    const x = 14, y = this.h - 14 - 46 - 10 - mh;
+    const touch = document.body.classList.contains('touch');
+    const x = touch ? this.w - 14 - mw : 14, y = touch ? 14 : this.h - 14 - 46 - 10 - mh;
     const k = mw / WORLD.w;
     ctx.save();
     ctx.globalAlpha = 0.9;

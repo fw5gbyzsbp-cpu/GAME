@@ -54,7 +54,7 @@ const Game = {
   time: 0,
   trash: [],
   drones: [],
-  player: { x: STATION.x, y: STATION.y + 140, vx: 0, vy: 0, angle: -Math.PI / 2, moving: false, step: 0, spd: 0, steer: 0 },
+  player: { x: STATION.x, y: STATION.y + 140, z: 0, vz: 0, vx: 0, vy: 0, angle: -Math.PI / 2, moving: false, step: 0, spd: 0, steer: 0 },
   trucks: [],
   skids: [],
   skidPrev: {},
@@ -90,7 +90,7 @@ const Game = {
       this.addMoney(gain);
       setTimeout(() => UI.toast(`🤖 Robot ve kamyonların sen yokken ${money(gain)} kazandı!`, `${fmtTime(away)} çevrimdışı`), 400);
     } else if (fresh) {
-      setTimeout(() => UI.toast('👆 Çöplere tıklayarak topla!', 'Fareyle yürü · Space: en yakın çöp · Çanta dolunca ♻️ istasyonda sat'), 400);
+      setTimeout(() => UI.toast('WASD: yürü · Space: zıpla · Fare: çöpe tıkla', 'F: en yakın çöp / etkileşim · Çanta dolunca ♻️ istasyonda sat'), 400);
     }
 
     window.addEventListener('beforeunload', () => Save.write(this.S));
@@ -612,7 +612,7 @@ const Game = {
     }
     // ipucu: yeni oyuncuya ne yapacağını göster
     if (nearest && this.S.stats.collected < 6 && this.msgT.hint <= 0) {
-      FX.text(nearest.x, nearest.y - 26, View3D.active && View3D.mode === 1 ? '👆 Space / tıkla' : '👆 Tıkla!', '#ffd166', 16);
+      FX.text(nearest.x, nearest.y - 26, '👆 Tıkla ya da F', '#ffd166', 16);
       this.msgT.hint = 2.2;
     }
   },
@@ -724,26 +724,17 @@ const Game = {
     else {
       Sfx.engine(false, 0, 0);
       let tvx = 0, tvy = 0;
-      const tank = Input.keyMode && View3D.active;
+      const tank = View3D.active;
+      const bs = (p.boostT > 0 ? BOOST.mult : 1) * Home.speedMult();
       if (tank) {
-        // 3D'de klavye: W/S ileri-geri, A/D dön
-        const K = Input.keys, bs = p.boostT > 0 ? BOOST.mult : 1;
-        const fwd = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 0.6 : 0);
-        const turn = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0);
-        p.angle += turn * 3.3 * dt;
-        tvx = Math.cos(p.angle) * fwd * st.speed * bs * Home.speedMult(); tvy = Math.sin(p.angle) * fwd * st.speed * bs * Home.speedMult();
-      } else if (Input.keyMode) {
+        // 3D: W/S ileri-geri, A/D dön (kamera arkadan takip eder)
+        const [fwd, turn] = Input.axes();
+        p.angle += turn * 3.0 * dt;
+        const f = fwd < 0 ? fwd * 0.6 : fwd;
+        tvx = Math.cos(p.angle) * f * st.speed * bs; tvy = Math.sin(p.angle) * f * st.speed * bs;
+      } else {
         const [dx, dy] = Input.keyDir();
-        const bs = p.boostT > 0 ? BOOST.mult : 1;
-        tvx = dx * st.speed * bs * Home.speedMult(); tvy = dy * st.speed * bs * Home.speedMult();
-      } else if (Input.inside) {
-        const [wx, wy] = Render.screenToWorld(Input.sx, Input.sy);
-        const dx = wx - p.x, dy = wy - p.y, d = Math.hypot(dx, dy);
-        if (d > 10) {
-          const f = clamp((d - 10) / 60, 0, 1);
-          const bs = p.boostT > 0 ? BOOST.mult : 1;
-          tvx = (dx / d) * st.speed * f * bs * Home.speedMult(); tvy = (dy / d) * st.speed * f * bs * Home.speedMult();
-        }
+        tvx = dx * st.speed * bs; tvy = dy * st.speed * bs;
       }
       const k = 1 - Math.exp(-dt * 12);
       p.vx += (tvx - p.vx) * k; p.vy += (tvy - p.vy) * k;
@@ -756,6 +747,19 @@ const Game = {
         if (Math.random() < (dt * sp) / 45) {
           FX.burst(p.x - Math.cos(p.angle) * 12, p.y - Math.sin(p.angle) * 12 + 8, 'rgba(255,255,255,.35)', 1, 30, 4, { life: 0.4 });
         }
+      }
+    }
+    // zıplama (Space)
+    if (Input.jumpQueued) {
+      Input.jumpQueued = false;
+      if (!veh && (p.z || 0) <= 0.01) { p.vz = 330; Sfx.jump(); }
+    }
+    if (veh) { p.z = 0; p.vz = 0; }
+    else if (p.z > 0 || p.vz > 0) {
+      p.vz -= 1100 * dt; p.z = (p.z || 0) + p.vz * dt;
+      if (p.z <= 0) {
+        p.z = 0; p.vz = 0; Sfx.land();
+        FX.burst(p.x, p.y + 8, 'rgba(255,255,255,.5)', 6, 70, 3, { life: 0.4 });
       }
     }
     // engellere (ağaç, şemsiye, hurda araba...) çarpma
@@ -814,17 +818,15 @@ const Game = {
   // Araba fiziği: gaz, fren, direksiyon ve hafif drift
   driveVehicle(dt) {
     const p = this.player, st = this.stats, K = Input.keys;
-    let throttle = 0, steer = 0;
-    if (Input.keyMode) {
-      throttle = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0);
-      steer = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0);
-    } else if (Input.inside) {
-      const [wx, wy] = Render.screenToWorld(Input.sx, Input.sy);
-      const dx = wx - p.x, dy = wy - p.y, d = Math.hypot(dx, dy);
-      if (d > 40) {
+    let [throttle, steer] = Input.axes();
+    if (!View3D.active) {
+      // 2D üstten: tuşlar ekran yönü; kamyon o yöne döner
+      const [dx, dy] = Input.keyDir();
+      steer = 0; throttle = 0;
+      if (dx || dy) {
         const diff = angleDiff(p.angle, Math.atan2(dy, dx));
         steer = clamp(diff * 2.2, -1, 1);
-        throttle = clamp((d - 40) / 160, 0, 1) * (Math.abs(diff) > 2 ? 0.5 : 1);
+        throttle = Math.hypot(dx, dy) * (Math.abs(diff) > 2.2 ? -0.4 : 1);
       }
     }
     const max = st.speed * (p.boostT > 0 ? BOOST.mult : 1) * Home.speedMult();

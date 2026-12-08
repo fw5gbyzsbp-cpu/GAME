@@ -12,15 +12,15 @@ Saf **Vanilla JS** + 3D için gömülü **Three.js** (js/lib/three.min.js, r149)
 ## Kontroller
 | Girdi | Eylem |
 |---|---|
+| WASD / ok tuşları | Yürü (3D: W/S ileri-geri, A/D dön · 2D: ekran yönleri) |
+| Space | Zıpla (kamyondayken korna) |
+| F | Etkileşim: eve gir/çık, uyu, kahve; yoksa çöp atanı uyar / en yakın çöpü kap |
+| Fare tıklaması | Yalnızca toplama: çöpe tıkla, basılı tutup gezdirerek süpür, çöp atana tıkla (fare karakteri yürütmez) |
+| W/S + A/D (araçta) | Gaz/fren + direksiyon |
+| H | Korna 🚛 |
 | V / 🎥 | Kamera: 3. şahıs → 1. şahıs → 2D |
 | Fare tekerleği | 3D'de yakınlaştır / uzaklaştır |
-| Fare / dokunma | Karakter imlecin gösterdiği yere gider (3D'de zemindeki nokta) |
-| WASD / ok tuşları | 2D: klavye ile hareket · 3D: W/S ileri-geri, A/D dön |
-| Çöpe tıkla | Erişimdeki çöpü kap (başta toplamanın tek yolu; fare basılıyken üzerinden geçtiklerin de süpürülür) |
-| Space | Yürürken: en yakın çöpü kap / çöp atanı uyar · Kamyonda: korna |
-| W/S + A/D (araçta) | Gaz/fren + direksiyon (araç modunda fare de direksiyondur) |
-| F / ekrandaki düğme | Eve gir / çık, yatakta uyu, mutfakta kahve iç |
-| H | Korna 🚛 |
+| Dokunmatik | Sol altta joystick, ⤒ zıpla, ✋ topla/etkileşim, çöpe dokun |
 | E veya B | Mağazayı aç/kapa |
 | M | Ses aç/kapa |
 

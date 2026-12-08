@@ -216,3 +216,14 @@ body.is3d canvas#game { background: transparent; }
 .ach.done .ai { filter: none; }
 .ach.done .an { color: #ffd166; }
 .ach.done .ab i { background: #ffd166; }
+
+/* ---- dokunmatik kontroller ---- */
+.joy { position: fixed; left: 22px; bottom: 96px; width: 132px; height: 132px; border-radius: 50%; z-index: 6;
+  background: rgba(15,23,32,.35); border: 2px solid rgba(255,255,255,.35); touch-action: none; backdrop-filter: blur(2px); }
+.joy-knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+  background: rgba(255,255,255,.75); box-shadow: 0 2px 8px rgba(0,0,0,.3); pointer-events: none; }
+.touch-btn { position: fixed; z-index: 6; width: 70px; height: 70px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5);
+  background: rgba(15,23,32,.55); color: #fff; font-size: 30px; font-weight: 800; touch-action: none; }
+.jump-btn { right: 26px; bottom: 120px; }
+.grab-btn { right: 110px; bottom: 96px; width: 58px; height: 58px; font-size: 24px; }
+body.touch .minimap-hide-touch { display: none; }
