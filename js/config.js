@@ -212,6 +212,9 @@ const ENERGY = {
   coffee: 35,      // kahve +enerji
   restedTime: 150, // uyuduktan sonra "Dinç" süresi (sn)
   restedBonus: 0.2,// Dinç iken çöp değeri +%20
+  sprintMult: 1.65, // Shift ile koşu hızı
+  sprintDrain: 4,   // koşarken yürümenin kaç katı enerji gider
+  sprintMin: 12,    // bu enerjinin altında koşamazsın
 };
 // Ev içi (sanal koordinatlar, dünyanın dışında)
 const ROOM = { x0: -3600, y0: 400, w: 620, h: 440 }; // w/h ev seviyesine göre değişir (Home.applyRoom)

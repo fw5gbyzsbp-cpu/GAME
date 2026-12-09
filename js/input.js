@@ -64,6 +64,7 @@ const Input = {
 
     window.addEventListener('keydown', (e) => {
       if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.keys[e.code] = true;
       if (this.MOVE_KEYS[e.code]) {
         this.keys[e.code] = true;
         if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -110,6 +111,9 @@ const Input = {
     jb.addEventListener('pointerdown', (e) => { e.preventDefault(); Sfx.init(); this.jump(); });
     gb.addEventListener('pointerdown', (e) => { e.preventDefault(); Sfx.init(); if (Home.prompt) Home.action(); else Game.grabNearest(); });
   },
+
+  // Shift basılı (ya da joystick sonuna kadar itilmiş) = koşma isteği
+  sprintHeld() { return !!(this.keys.ShiftLeft || this.keys.ShiftRight) || Math.hypot(this.joy.x, this.joy.y) > 0.97; },
 
   // klavye + joystick birleşik yön (2D: ekran yönleri)
   keyDir() {

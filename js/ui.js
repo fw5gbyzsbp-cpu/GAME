@@ -159,7 +159,7 @@ const UI = {
       <ul>
         <li>🎥 <b>V</b> (ya da 🎥 düğmesi): kamera değiştir: <b>3. şahıs → 1. şahıs → 2D üstten</b>. Fare tekerleği yakınlaştırır.</li>
         <li>🖱️ <b>3D'de fareyle etrafa bak</b>: oyuna bir kez tıkla, fare kilitlenir (Esc ile bırak). Kilit açılmazsa fareyi basılı tutup sürükle (sağ tık da olur). Telefonda ekranı sürükle.</li>
-        <li>⌨️ <b>WASD / ok tuşları</b>: baktığın yöne göre yürü (W ileri, S geri, A/D yana; WA/WD çapraz) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna. Telefonda: sol altta joystick, sağda ⤒ zıpla ve ✋ topla.</li>
+        <li>⌨️ <b>WASD / ok tuşları</b>: baktığın yöne göre yürü (W ileri, S geri, A/D yana; WA/WD çapraz) · <b>Shift</b>: koş (enerji hızlı biter) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna. Telefonda: sol altta joystick (sonuna kadar itersen koşarsın), sağda ⤒ zıpla ve ✋ topla.</li>
         <li>🎯 <b>Tıklama</b>: nişangahtaki / imleçteki çöpü al (yoksa en yakın çöpü), çöp atana tıkla. Fare karakteri yürütmez.</li>
         <li>👆 <b>Başta çöpleri tıklayarak toplarsın</b> (fare basılıyken üzerinden geçtiklerin de süpürülür, <b>F</b>: en yakın çöp). <b>Otomatik Toplama</b> yükseltmesi ve El Arabası bunu otomatik yapar.</li>
         <li>🛒 <b>Market</b> (istasyonun batısı): içine gir (kapıda <b>F</b>): <b>Kasa</b>'da ekipman, ev, yükseltme, kozmetik ve giyim alınır; <b>Kuyumcu</b>'da değerli eşya satılır. 📒 Menü (E) her yerden açılır: tesis, bölgeler, rozetler, prestij.</li>
@@ -225,12 +225,13 @@ const UI = {
     this.updateMission();
     // enerji ve ev etkileşimi
     const S2 = Game.S, en = Math.round(S2.energy);
-    this.setText('enText', S2.rested > 0 ? `${en}% · Dinç ${Math.ceil(S2.rested)}sn` : en + '%');
+    this.setText('enText', (Game.sprinting && Game.player.moving ? '🏃 ' : '') + (S2.rested > 0 ? `${en}% · Dinç ${Math.ceil(S2.rested)}sn` : en + '%'));
     const ew = en + '%';
     if (this.cache.enW !== ew) { this.cache.enW = ew; document.getElementById('enFill').style.width = ew; }
     const eb = document.getElementById('enBox');
     eb.classList.toggle('low', S2.energy < ENERGY.low);
     eb.classList.toggle('rested', S2.rested > 0);
+    eb.classList.toggle('sprint', !!(Game.sprinting && Game.player.moving));
     const ab = document.getElementById('actBtn'), pr = Home.prompt;
     const key = pr ? pr.text : '';
     if (this.cache.act !== key) {

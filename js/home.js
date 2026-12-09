@@ -48,10 +48,10 @@ const Home = {
     const x0 = HOME_ROOM_AT.x0, y0 = HOME_ROOM_AT.y0, w = this.tier().rw, h = this.tier().rh, tier = Game.S.home | 0;
     // market içi: raflar, kasa, kuyumcu vitrini, dolaplar
     const M = MARKET_ROOM, mb = [];
-    for (const x of [150, 290]) for (const y of [190, 250, 310]) mb.push({ x: M.x0 + x, y: M.y0 + y, r: 30 });
-    for (const y of [90, 170, 250, 330]) mb.push({ x: M.x0 + 22, y: M.y0 + y, r: 26 });
-    mb.push({ x: M.x0 + M.w / 2 - 55, y: M.y0 + 80, r: 34 }, { x: M.x0 + M.w / 2 + 55, y: M.y0 + 80, r: 34 });
-    mb.push({ x: M.x0 + M.w - 70, y: M.y0 + M.h / 2 - 50, r: 34 }, { x: M.x0 + M.w - 70, y: M.y0 + M.h / 2 + 50, r: 34 });
+    for (const x of [170, 330]) for (let y = 175; y <= 325; y += 30) mb.push({ x: M.x0 + x, y: M.y0 + y, r: 20 });
+    for (const y of [90, 170, 250, 330]) mb.push({ x: M.x0 + 18, y: M.y0 + y, r: 24 });
+    for (const dx of [-65, -22, 22, 65]) mb.push({ x: M.x0 + M.w / 2 + dx, y: M.y0 + 80, r: 22 });
+    for (const dy of [-62, -20, 20, 62]) mb.push({ x: M.x0 + M.w - 80, y: M.y0 + M.h / 2 + dy, r: 22 });
     this.mBlockers = mb;
     const b = [{ x: x0 + 85, y: y0 + 95, r: tier === 0 ? 48 : 62 }]; // yatak
     if (tier === 0) b.push({ x: x0 + w * 0.55, y: y0 + h * 0.45, r: 24 }); // sandık
@@ -159,7 +159,8 @@ const Home = {
   valCount() { return VALUABLES.reduce((a, q) => a + (Game.S.valuables[q.id] || 0), 0); },
   sellValuables() {
     const S = Game.S, n = this.valCount();
-    if (!n) { UI.toast('💍 Kuyumcu', 'Satacak değerli eşyan yok. Çöplerin ve komşu poşetlerinin içinden çıkar!'); return; }
+    if (!n) { this.npcSay('jeweler', 'Elin boş gelmişsin 🙂 Komşu poşetlerine bak!'); UI.toast('💍 Kuyumcu', 'Satacak değerli eşyan yok. Çöplerin ve komşu poşetlerinin içinden çıkar!'); return; }
+    this.npcSay('jeweler', 'Hmm… 🔍 Güzel parçalar!', 4);
     const list = VALUABLES.filter(q => S.valuables[q.id]).map(q => `${q.icon} ${q.name} × ${S.valuables[q.id]}`).join('<br>');
     UI.confirm(`<h3>💍 Kuyumcu</h3>${list}<br><br>Hepsine <b>${money(S.valWorth)}</b> veriyorum. Anlaştık mı?`, () => {
       const gain = S.valWorth;
@@ -169,6 +170,7 @@ const Home = {
       Sfx.fanfare ? Sfx.fanfare() : Sfx.upgrade();
       FX.text(Game.player.x, Game.player.y - 60, '+' + money(gain), '#7cff9b', 28, { big: true });
       UI.toast('💰 Satıldı!', `${n} değerli eşya → ${money(gain)}`);
+      this.npcSay('jeweler', 'Hayırlı olsun! 💰 Yine gel!');
       Save.write(S);
     }, '💰 Sat');
   },
@@ -177,6 +179,7 @@ const Home = {
     const e = Game.S.energy;
     let m = e >= ENERGY.low ? 1 : 0.55 + 0.45 * (e / ENERGY.low);
     if (Game.S.rested > 0) m *= 1.08;
+    if (Game.sprinting) m *= 1 + (ENERGY.sprintMult - 1) * Math.min(1, e / ENERGY.low); // yorgunken koşu zayıflar
     return m * Wear.speedMult();
   },
   valueMult() { return Game.S.rested > 0 ? 1 + this.tier().bonus : 1; },
@@ -185,7 +188,7 @@ const Home = {
     const G = Game, S = G.S, p = G.player;
     // enerji
     if (!this.inside) {
-      const rate = (G.isVehicle() ? (p.moving ? ENERGY.drive : ENERGY.idle) : (p.moving ? ENERGY.walk : ENERGY.idle)) * (Weather.isNight() && !Wear.nightMultFree() ? ENERGY.nightMult : 1) * Wear.drainMult();
+      const rate = (G.isVehicle() ? (p.moving ? ENERGY.drive : ENERGY.idle) : (p.moving ? ENERGY.walk * (G.sprinting ? ENERGY.sprintDrain : 1) : ENERGY.idle)) * (Weather.isNight() && !Wear.nightMultFree() ? ENERGY.nightMult : 1) * Wear.drainMult();
       S.energy = Math.max(0, S.energy - rate * dt);
     }
     S.rested = Math.max(0, S.rested - dt);
@@ -210,6 +213,7 @@ const Home = {
       if (near(sp.shop, 90)) pr = { id: 'shop', text: '🛒 Kasa: alışveriş yap' };
       else if (near(sp.sell, 90)) pr = { id: 'sell', text: `💍 Kuyumcu: değerli eşya sat${this.valCount() ? ` (${this.valCount()})` : ''}` };
       else if (near(sp.exit, 70)) pr = { id: 'exit', text: '🚪 Dışarı çık' };
+      this.greet(pr);
     } else if (this.inside) {
       const sp = this.spots();
       const near = (q, r) => Math.hypot(p.x - q.x, p.y - q.y) < r;
@@ -236,7 +240,7 @@ const Home = {
       case 'sleep': return this.sleep();
       case 'coffee': return this.coffee();
       case 'market': return this.enterMarket();
-      case 'shop': Sfx.click(); UI.openMarket(); return;
+      case 'shop': Sfx.click(); this.npcSay('cashier', this.pick(['Buyur, bak bakalım 🛒', 'Ne istersen var!', 'Seç bakalım, ben buradayım'])); UI.openMarket(); return;
       case 'sell': return this.sellValuables();
       case 'knock': return this.knock(this.prompt.h);
     }
@@ -267,9 +271,22 @@ const Home = {
     setTimeout(() => UI.toast('🛖 Barakanda uyandın', 'WASD: yürü · kapıda F: dışarı çık · çöp topla, para biriktir, Marketten daha iyi bir ev al!'), 900);
   },
 
+  pick(a) { return a[Math.floor(Math.random() * a.length)]; },
+  npcSay(id, text, dur) { if (View3D.ok && View3D.say) View3D.say(id, text, dur); },
+  // yaklaşınca selam verirler (her girişte bir kez)
+  greet(pr) {
+    const g = this.greeted || (this.greeted = {});
+    if (pr && pr.id === 'shop' && !g.shop) { g.shop = 1; this.npcSay('cashier', this.pick(['Hoş geldin! Ne lazımdı? 🙂', 'Buyur, yardımcı olayım!', 'Merhaba! Bugün indirim var 😉'])); }
+    if (pr && pr.id === 'sell' && !g.sell) { g.sell = 1; this.npcSay('jeweler', this.valCount() ? this.pick(['Hoş geldin evlat! Ne getirdin? 💍', 'Selam! Göster bakalım şu hazineyi 🔍']) : this.pick(['Hoş geldin! Çöpte altın bulursan getir 💍', 'Selam! Elinde bir şey yok mu? 🙂'])); }
+  },
   enterMarket() {
     const G = Game, p = G.player;
     if (!View3D.ok) { UI.openMarket(); return; }
+    this.greeted = {};
+    setTimeout(() => { if (this.where !== 'market') return;
+      this.npcSay('cashier', this.pick(['Hoş geldiniz! 👋', 'Merhaba, hoş geldin! 👋', 'Hoş geldin, buyur! 👋']), 3);
+      setTimeout(() => this.where === 'market' && this.npcSay('clerk', this.pick(['Merhaba! 🙂', 'Selam, hoş geldin!', 'Raflar taze doldu!']), 2.6), 900);
+    }, 350);
     this.inside = true; this.where = 'market'; this.applyRoom();
     const sp = this.mspots();
     p.x = sp.exit.x; p.y = sp.exit.y - 20; p.vx = p.vy = 0; p.spd = 0; p.angle = -Math.PI / 2;

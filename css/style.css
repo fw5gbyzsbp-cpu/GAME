@@ -245,3 +245,7 @@ body.locked .crosshair { display: block; }
 .wear-doll { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .wear-doll span { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 5px 8px; font-size: 12px; }
 .wear-doll span b { color: #ffd166; }
+
+/* koşarken enerji çubuğu nabız gibi atar */
+#enBox.sprint #enFill { background: linear-gradient(90deg, #ff9f1c, #ffbf69); animation: sprintPulse .5s ease-in-out infinite alternate; }
+@keyframes sprintPulse { from { opacity: .7; } to { opacity: 1; } }

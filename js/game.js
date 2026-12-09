@@ -724,15 +724,25 @@ const Game = {
   },
 
   /* ---------------- Ana güncelleme ---------------- */
+  sprinting: false,
   isVehicle() { return !Home.inside && !!EQUIPMENT[this.S.eqTier].vehicle; },
 
   updatePlayer(dt) {
     const p = this.player, st = this.stats;
     const veh = this.isVehicle();
-    if (veh) this.driveVehicle(dt);
+    if (veh) { this.sprinting = false; this.driveVehicle(dt); }
     else {
       Sfx.engine(false, 0, 0);
       let tvx = 0, tvy = 0;
+      const want = Input.sprintHeld() && p.moving !== false;
+      if (want && this.S.energy < ENERGY.sprintMin) {
+        if (!this.sprintWarn || this.time - this.sprintWarn > 8) { this.sprintWarn = this.time; UI.toast('😮‍💨 Koşacak gücün yok', 'Enerjin çok düşük. Kahve iç ya da eve gidip uyu'); }
+      }
+      this.sprinting = want && this.S.energy >= ENERGY.sprintMin;
+      if (this.sprinting && p.moving && !Home.inside && (p.z || 0) <= 0) {
+        this.dustT = (this.dustT || 0) - dt;
+        if (this.dustT <= 0) { this.dustT = 0.11; FX.burst(p.x - Math.cos(p.angle) * 10, p.y - Math.sin(p.angle) * 10, '#cdb891', 3, 70, 2.5); }
+      }
       const tank = View3D.active;
       const bs = (p.boostT > 0 ? BOOST.mult : 1) * Home.speedMult();
       if (tank) {

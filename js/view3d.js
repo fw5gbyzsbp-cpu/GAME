@@ -774,41 +774,52 @@ const View3D = {
     ceil.position.set(x0 + R.w / 2, WH, y0 + R.h / 2); g.add(ceil);
     this.mBeams = [];
     for (const x of [150, 360, 570]) for (const y of [120, 330]) this.mBeams.push(at(P('box', this.std('#ffffff', 0.2, 0, { emissive: '#ffffff', emissiveIntensity: 1 }), 80, 2, 30, 0, WH - 2, 0), x, y));
-    // raflar (renkli ürünler)
+    // raflar (renkli ürünler) — insan boyunda (~1.8 m)
     const cols = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#ffd166', '#8338ec', '#06d6a0', '#ef476f'], rr = mulberry32(5);
-    for (const x of [150, 290]) {
+    for (const x of [170, 330]) {
       const sh = new THREE.Group(), metal = this.std('#adb5bd', 0.4, 0.6);
-      sh.add(P('box', metal, 30, 70, 170, 0, 35, 0));
-      for (let lvl = 0; lvl < 4; lvl++) for (let k = 0; k < 8; k++) for (const side of [-1, 1]) {
-        sh.add(P('box', this.std(cols[Math.floor(rr() * cols.length)], 0.6), 6, 10 + rr() * 6, 16, side * 17, 8 + lvl * 17 + 6, -72 + k * 20.5));
+      sh.add(P('box', metal, 24, 40, 170, 0, 20, 0));
+      for (let lvl = 0; lvl < 4; lvl++) for (let k = 0; k < 9; k++) for (const side of [-1, 1]) {
+        sh.add(P('box', this.std(cols[Math.floor(rr() * cols.length)], 0.6), 5, 5 + rr() * 3, 14, side * 14, 4 + lvl * 9.5 + 3, -72 + k * 18));
       }
       at(sh, x, 250);
     }
     // içecek dolapları (sol duvar)
     for (const y of [90, 170, 250, 330]) {
       const f = new THREE.Group();
-      f.add(P('box', this.std('#dee2e6', 0.4, 0.4), 36, 100, 76, 0, 50, 0));
-      f.add(P('box', this.std('#bde0fe', 0.1, 0.1, { emissive: '#a2d2ff', emissiveIntensity: 0.6 }), 1, 84, 66, 18.5, 52, 0));
-      for (let k = 0; k < 4; k++) f.add(P('box', this.std(cols[k * 2], 0.5), 2, 12, 60, 17, 20 + k * 20, 0));
-      at(f, 20, y);
+      f.add(P('box', this.std('#dee2e6', 0.4, 0.4), 30, 44, 76, 0, 22, 0));
+      f.add(P('box', this.std('#bde0fe', 0.1, 0.1, { emissive: '#a2d2ff', emissiveIntensity: 0.6 }), 1, 38, 66, 15.5, 23, 0));
+      for (let k = 0; k < 4; k++) f.add(P('box', this.std(cols[k * 2], 0.5), 2, 6, 60, 14, 6 + k * 9.5, 0));
+      at(f, 18, y);
     }
-    // kasa tezgahı + kasiyer
+    // kasa tezgahı (~1 m)
     const cnt = new THREE.Group();
-    cnt.add(P('box', this.tex('wood', 200, 46, 60), 200, 46, 40, 0, 23, 0));
-    cnt.add(P('box', this.std('#343a40', 0.3, 0.3), 200, 3, 44, 0, 47, 0));
-    cnt.add(P('box', this.std('#212529', 0.4, 0.5), 26, 18, 20, 50, 58, 0));
-    cnt.add(P('box', this.std('#7cff9b', 0.2, 0, { emissive: '#38b000', emissiveIntensity: 1.2 }), 18, 8, 1, 50, 62, 10.5));
+    cnt.add(P('box', this.tex('wood', 200, 22, 60), 180, 21, 30, 0, 10.5, 0));
+    cnt.add(P('box', this.std('#343a40', 0.3, 0.3), 182, 2, 32, 0, 22, 0));
+    cnt.add(P('box', this.std('#212529', 0.4, 0.5), 16, 10, 12, 50, 28, -4));
+    cnt.add(P('box', this.std('#7cff9b', 0.2, 0, { emissive: '#38b000', emissiveIntensity: 1.2 }), 12, 6, 1, 50, 30, 2.5));
+    cnt.add(P('box', this.std('#495057', 0.5, 0.3), 40, 1, 24, -50, 23.5, 0)); // bant
     at(cnt, R.w / 2, 80);
-    const cashier = this.makeWalker({ skin: '#e0ac69', pants: '#22223b', shirt: '#e63946', hair: '#2b1d0e', female: true });
-    cashier.scale.setScalar(WALK_SCALE); at(cashier, R.w / 2, 40, Math.PI / 2);
-    // kuyumcu vitrini + kuyumcu
+    // kuyumcu vitrini (~1 m, cam üst)
     const jc = new THREE.Group();
-    jc.add(P('box', this.tex('wood', 60, 40, 40, { color: '#5a3420' }), 50, 40, 170, 0, 20, 0));
-    jc.add(P('box', this.std('#cfe8ff', 0.05, 0.2, { transparent: true, opacity: 0.4 }), 50, 24, 170, 0, 52, 0));
-    for (let k = 0; k < 6; k++) jc.add(P('sph', this.std(k % 2 ? '#ffd23f' : '#e9ecef', 0.2, 0.9, { emissive: k % 2 ? '#a67c00' : '#888', emissiveIntensity: 0.4 }), 3, 3, 3, 0, 44, -65 + k * 26));
-    at(jc, R.w - 70, R.h / 2);
-    const jeweler = this.makeWalker({ skin: '#c68642', pants: '#2b2d42', shirt: '#2b2d42', hair: '#9a9a9a' });
-    jeweler.scale.setScalar(WALK_SCALE); at(jeweler, R.w - 30, R.h / 2, Math.PI);
+    jc.add(P('box', this.tex('wood', 60, 40, 40, { color: '#5a3420' }), 34, 14, 170, 0, 7, 0));
+    jc.add(P('box', this.std('#cfe8ff', 0.05, 0.2, { transparent: true, opacity: 0.35 }), 34, 9, 170, 0, 18.5, 0));
+    jc.add(P('box', this.std('#3c1518', 0.9), 30, 1, 166, 0, 14.5, 0)); // kadife
+    for (let k = 0; k < 8; k++) jc.add(P('sph', this.std(k % 2 ? '#ffd23f' : '#e9ecef', 0.2, 0.9, { emissive: k % 2 ? '#a67c00' : '#888', emissiveIntensity: 0.5 }), 2.4, 2.4, 2.4, 0, 16.5, -70 + k * 20));
+    at(jc, R.w - 80, R.h / 2);
+    // çalışanlar ve müşteriler
+    const mk = (o, x, y, a, extra = {}) => {
+      const m = this.makeWalker(o); m.scale.setScalar(WALK_SCALE); at(m, x, y, a);
+      return Object.assign({ m, x, y, a, base: a }, extra);
+    };
+    this.mNpc = {
+      cashier: mk({ skin: '#e0ac69', pants: '#22223b', shirt: '#e63946', hair: '#2b1d0e', female: true }, R.w / 2, 48, Math.PI / 2, { name: 'Kasiyer Elif' }),
+      jeweler: mk({ skin: '#c68642', pants: '#2b2d42', shirt: '#6c584c', hair: '#9a9a9a' }, R.w - 40, R.h / 2, Math.PI, { name: 'Kuyumcu Hasan Usta' }),
+      clerk: mk({ skin: '#f1c27d', pants: '#1d3557', shirt: '#e63946', hair: '#4a2c1a' }, 250, 180, 0, { name: 'Reyon görevlisi', walk: { x0: 250, x1: 250, y0: 160, y1: 340 } }),
+      shopper: mk({ skin: '#8d5524', pants: '#6d6875', shirt: '#2a9d8f', hair: '#111', female: true }, 410, 300, Math.PI / 2, { walk: { x0: 400, x1: 400, y0: 170, y1: 360 } }),
+    };
+    // kasiyerin yeleği (kırmızı tişört + market logosu yok; basitçe boyunda yaka kartı)
+    this.mNpc.cashier.m.add(this.part('box', this.std('#ffffff', 0.5), 1, 4, 3, 5, 44, 2));
     // tabelalar
     const sp = Home.mspots();
     for (const [txt, q, h] of [['🛒 Kasa · Alışveriş', sp.shop, 110], ['💍 Kuyumcu', sp.sell, 110], ['🚪 Çıkış', sp.exit, 100]]) {
@@ -823,6 +834,51 @@ const View3D = {
     g.visible = false;
     this.mroom = g;
     this.scene.add(g);
+  },
+
+  // market çalışanının başında konuşma baloncuğu
+  say(id, text, dur = 3.5) {
+    const n = this.mNpc && this.mNpc[id];
+    if (!n || !this.mroom) return;
+    if (n.bubble) { this.mroom.remove(n.bubble); n.bubble.material.map.dispose(); n.bubble.material.dispose(); }
+    const w = Math.max(300, Math.min(900, 30 + text.length * 24));
+    const b = this.label([text], w * (this.mode === 1 ? 0.2 : 0.3), { w, h: 96, size: 40, bg: 'rgba(255,255,255,.96)', color: '#1b1b1b', border: '#1b1b1b', radius: 40 });
+    b.renderOrder = 10; b.material.depthTest = false;
+    this.mroom.add(b);
+    n.bubble = b; n.bubbleT = dur; n.talkT = dur;
+  },
+  updateMarketNpcs(dt, t) {
+    if (!this.mNpc) return;
+    const p = Game.player, R = MARKET_ROOM;
+    for (const k in this.mNpc) {
+      const n = this.mNpc[k], u = n.m.userData;
+      let moving = false;
+      if (n.walk && !(n.talkT > 0)) {
+        // raflar arasında gidip gelir, arada durup rafa bakar
+        n.pause = (n.pause || 0) - dt;
+        if (n.pause <= 0) {
+          const ty = n.dir ? n.walk.y1 : n.walk.y0, dy = ty - n.y;
+          if (Math.abs(dy) < 3) { n.dir = !n.dir; n.pause = 1.5 + Math.random() * 2.5; n.a = n.dir ? Math.PI / 2 : -Math.PI / 2; n.a += k === 'clerk' ? 0 : 0; }
+          else { n.y += Math.sign(dy) * Math.min(Math.abs(dy), 45 * dt); n.a = Math.sign(dy) > 0 ? Math.PI / 2 : -Math.PI / 2; moving = true; }
+        } else n.a = lerpAngle(n.a, k === 'clerk' ? Math.PI : 0, 0.1); // rafa dön
+      }
+      if (n.talkT > 0) { n.talkT -= dt; n.a = lerpAngle(n.a, Math.atan2(p.y - (R.y0 + n.y), p.x - (R.x0 + n.x)), 0.15); }
+      else if (!n.walk) n.a = lerpAngle(n.a, n.base, 0.05);
+      n.step = (n.step || 0) + (moving ? dt * 9 : 0);
+      const sw = moving ? Math.sin(n.step) * 0.6 : 0;
+      u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw;
+      // konuşurken el sallar
+      u.arms[0].rotation.z = n.talkT > 0 ? -2.6 + Math.sin(t * 10) * 0.35 : -sw * 0.7;
+      u.arms[1].rotation.z = sw * 0.7;
+      n.m.position.set(R.x0 + n.x, moving ? Math.abs(Math.sin(n.step)) * 1.2 : 0, R.y0 + n.y);
+      n.m.rotation.y = -n.a;
+      if (n.bubble) {
+        n.bubbleT -= dt;
+        n.bubble.position.set(R.x0 + n.x, 58 + Math.sin(t * 3) * 1.5, R.y0 + n.y);
+        n.bubble.material.opacity = Math.min(1, n.bubbleT * 3);
+        if (n.bubbleT <= 0) { this.mroom.remove(n.bubble); n.bubble.material.map.dispose(); n.bubble.material.dispose(); n.bubble = null; }
+      }
+    }
   },
 
   // komşu kapılarının önündeki çöp poşetleri (hazırsa görünür)
@@ -850,6 +906,8 @@ const View3D = {
     if (this.mroom) this.mroom.visible = Home.inside && Home.where === 'market';
     if (this.bags) for (const [b, h] of this.bags) b.visible = h.ready && !Home.inside;
     if (this.mBeams) for (const b of this.mBeams) b.visible = this.mode === 1;
+    if (Home.inside && Home.where === 'market') this.updateMarketNpcs(Math.min(0.1, t - (this._mt || t)), t);
+    this._mt = t;
     if (!Home.inside || Home.where !== 'home') return;
     for (const b of this.beams || []) b.visible = this.mode === 1;
     this.roomWin.color.set(night > 0.5 ? '#16213e' : Weather.rain > 0.5 ? '#8d99ae' : '#8ecae6');
@@ -1518,11 +1576,13 @@ const View3D = {
     } else {
       pm.scale.setScalar(WALK_SCALE);
       this.setWalkerTool(pm, Home.inside ? -1 : S.eqTier);
-      const sw = p.moving ? Math.sin(p.step * 1.2) * 0.65 : 0;
+      const run = G.sprinting && p.moving;
+      const sw = p.moving ? Math.sin(p.step * 1.2) * (run ? 1.05 : 0.65) : 0;
       const u = pm.userData;
+      pm.rotation.z = lerp(pm.rotation.z, run ? -0.22 : 0, 0.2); // koşarken öne eğil
       u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw;
       const cart = S.eqTier > 0 && !Home.inside;
-      u.arms[0].rotation.z = cart ? -1.0 : -sw * 0.8; u.arms[1].rotation.z = cart ? -1.0 : sw * 0.8;
+      u.arms[0].rotation.z = cart ? -1.0 : -sw * (run ? 1.1 : 0.8); u.arms[1].rotation.z = cart ? -1.0 : sw * (run ? 1.1 : 0.8);
       const air = p.z || 0;
       pm.position.y = air + (p.moving && air <= 0 ? Math.abs(Math.sin(p.step * 1.2)) * 1.6 : 0);
       if (air > 0) { u.legs[0].rotation.z = 0.5; u.legs[1].rotation.z = -0.3; u.arms[0].rotation.z = u.arms[1].rotation.z = -2.2; }
