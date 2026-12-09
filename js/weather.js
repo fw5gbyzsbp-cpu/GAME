@@ -103,12 +103,13 @@ const Weather = {
     const R = Render, W = R.w, H = R.h, G = Game;
     // yağmur tonu
     const is3d = View3D.active;
-    if (this.rain > 0 && !is3d) {
+    const inside = Home.inside;
+    if (this.rain > 0 && !is3d && !inside) {
       ctx.fillStyle = `rgba(30,50,80,${0.22 * this.rain})`;
       ctx.fillRect(0, 0, W, H);
     }
     if (this.dark > 0.01 && !is3d) this.drawNight(ctx, W, H, G);
-    if (this.rain > 0) {
+    if (this.rain > 0 && !inside) {
       ctx.strokeStyle = `rgba(180,210,255,${0.35 + 0.2 * this.rain})`;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -123,7 +124,7 @@ const Weather = {
       ctx.globalAlpha = 1;
     }
     if (this.flash > 0) {
-      ctx.fillStyle = `rgba(230,240,255,${this.flash * this.flash * 0.55})`;
+      ctx.fillStyle = `rgba(230,240,255,${this.flash * this.flash * (inside ? 0.15 : 0.55)})`;
       ctx.fillRect(0, 0, W, H);
     }
   },

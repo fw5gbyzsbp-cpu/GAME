@@ -65,7 +65,7 @@ const Home = {
     const e = Game.S.energy;
     let m = e >= ENERGY.low ? 1 : 0.55 + 0.45 * (e / ENERGY.low);
     if (Game.S.rested > 0) m *= 1.08;
-    return m;
+    return m * Wear.speedMult();
   },
   valueMult() { return Game.S.rested > 0 ? 1 + this.tier().bonus : 1; },
 
@@ -73,7 +73,7 @@ const Home = {
     const G = Game, S = G.S, p = G.player;
     // enerji
     if (!this.inside) {
-      const rate = (G.isVehicle() ? (p.moving ? ENERGY.drive : ENERGY.idle) : (p.moving ? ENERGY.walk : ENERGY.idle)) * (Weather.isNight() ? ENERGY.nightMult : 1);
+      const rate = (G.isVehicle() ? (p.moving ? ENERGY.drive : ENERGY.idle) : (p.moving ? ENERGY.walk : ENERGY.idle)) * (Weather.isNight() && !Wear.nightMultFree() ? ENERGY.nightMult : 1) * Wear.drainMult();
       S.energy = Math.max(0, S.energy - rate * dt);
     }
     S.rested = Math.max(0, S.rested - dt);
@@ -116,7 +116,7 @@ const Home = {
       case 'exit': return this.exit();
       case 'sleep': return this.sleep();
       case 'coffee': return this.coffee();
-      case 'market': Sfx.door(); UI.setOpen(true); UI.toast('🛒 Market', 'Ekipman, yükseltme ve evin burada'); return;
+      case 'market': Sfx.door(); UI.openMarket(); UI.toast('🛒 Markettesin', 'Ekipman, ev, yükseltme ve giyim burada'); return;
     }
   },
 

@@ -10,18 +10,20 @@ function comboMultFor(n) {
   return m;
 }
 
-function computeStats(upg, tier, gp, fac) {
+function computeStats(upg, tier, gp, fac, wear) {
+  const has = id => !!wear && Object.values(wear).includes(id) && wear.owned.includes(id);
+  const glove = has('gloves') ? 1.15 : 1;
   const silo = fac && fac.owned ? fac.lv.silo : 0;
   const eq = EQUIPMENT[tier];
-  const radius = (50 + 6.5 * upg.radius) * eq.radius;
+  const radius = (50 + 6.5 * upg.radius) * eq.radius * glove;
   const auto = tier >= 1 || upg.autoGrab > 0;
   return {
     radius,
     auto,                                   // false: maşa ile tıklayarak toplanır
     reach: auto ? radius : radius * 1.9,    // tıklayarak toplarken uzanabildiğin mesafe
     speed: 235 * (1 + 0.07 * upg.speed) * (eq.speedMult || 1),
-    capacity: Math.floor((15 + 8 * upg.capacity + 1.2 * upg.capacity * upg.capacity) * (eq.capMult || 1) * (1 + 0.15 * silo)),
-    power: eq.power * (1 + 0.2 * upg.power),
+    capacity: Math.floor((15 + 8 * upg.capacity + 1.2 * upg.capacity * upg.capacity) * (eq.capMult || 1) * (1 + 0.15 * silo) * (has('backpack') ? 1.25 : 1)),
+    power: eq.power * (1 + 0.2 * upg.power) * glove,
     spawnRate: 4.2 * Math.pow(1.15, upg.spawn),
     maxTrash: Math.min(900, Math.round((90 + 13 * upg.spawn) * 1.8)),
     valueMult: 1 + 0.3 * upg.value + 0.02 * upg.value * upg.value,
@@ -99,7 +101,7 @@ const Game = {
   },
 
   recalc() {
-    this.stats = computeStats(this.S.upg, this.S.eqTier, this.S.greenPoints, this.S.facility);
+    this.stats = computeStats(this.S.upg, this.S.eqTier, this.S.greenPoints, this.S.facility, this.S.wear);
     // tesis binaları katıdır (içinden geçilmez)
     const F = this.S.facility;
     this.facBlockers = F.owned ? FACILITY.buildings.filter(b => F.lv[b.id] > 0).map(b => {
@@ -111,7 +113,7 @@ const Game = {
   },
 
   totalMult() {
-    return this.stats.valueMult * this.zone.valueMult * this.stats.prestigeMult * Achievements.mult() * Weather.valueMult() * Home.valueMult();
+    return this.stats.valueMult * this.zone.valueMult * this.stats.prestigeMult * Achievements.mult() * Weather.valueMult() * Home.valueMult() * Wear.valueMult();
   },
 
   addMoney(v, fromDrone = false) {
@@ -222,6 +224,7 @@ const Game = {
     N.cos = old.cos;
     N.ach = old.ach;
     N.home = old.home; // ev kalıcıdır
+    N.wear = old.wear; // kıyafetler de
     N.v = old.v;
     N.energy = 100;
     N.clock = old.clock;
@@ -1230,6 +1233,7 @@ const Game = {
     Missions.update(dt);
     Weather.update(dt);
     Home.update(dt);
+    Wear.update();
     Achievements.update(dt);
     const sol = this.solarRate();
     if (sol > 0) {

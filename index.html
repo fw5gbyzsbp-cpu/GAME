@@ -43,7 +43,7 @@
   </div>
 
   <div id="toolbar">
-    <button id="btnShop" title="Mağaza (E)">🛒</button>
+    <button id="btnShop" title="Menü (E)">📒</button>
     <button id="btnView" title="Kamera (V)">🎥</button>
     <button id="btnSound" title="Ses (M)">🔊</button>
     <button id="btnHelp" title="Nasıl oynanır?">❔</button>
@@ -52,14 +52,15 @@
   <!-- Mağaza -->
   <aside id="shop" class="open">
     <div class="shop-head">
-      <div class="shop-title">♻️ Atölye</div>
+      <div class="shop-title" id="shopTitle">📒 Menü</div>
       <button id="btnClose" class="close" title="Kapat (E)">✕</button>
     </div>
     <nav class="tabs" id="tabs">
-      <button data-tab="equip" class="active">🧰<span>Ekipman</span><i class="dot"></i></button>
-      <button data-tab="upg">⬆️<span>Geliştir</span><i class="dot"></i></button>
-      <button data-tab="auto">🤖<span>Otomasyon</span><i class="dot"></i></button>
-      <button data-tab="fac">🏭<span>Tesisim</span><i class="dot"></i></button>
+      <button data-tab="equip" class="shop-only">🧰<span>Ekipman</span><i class="dot"></i></button>
+      <button data-tab="upg" class="shop-only">⬆️<span>Geliştir</span><i class="dot"></i></button>
+      <button data-tab="auto" class="shop-only">🤖<span>Otomasyon</span><i class="dot"></i></button>
+      <button data-tab="wear" class="shop-only">👕<span>Giyim</span><i class="dot"></i></button>
+      <button data-tab="fac" class="active">🏭<span>Tesisim</span><i class="dot"></i></button>
       <button data-tab="zones">🗺️<span>Bölgeler</span><i class="dot"></i></button>
       <button data-tab="ach">🏅<span>Rozetler</span><i class="dot"></i></button>
       <button data-tab="prestige">🌿<span>Prestij</span><i class="dot"></i></button>
@@ -99,6 +100,7 @@
   <script src="js/weather.js"></script>
   <script src="js/achievements.js"></script>
   <script src="js/home.js"></script>
+  <script src="js/wear.js"></script>
   <script src="js/render.js"></script>
   <script src="js/tex3d.js"></script>
   <script src="js/view3d.js"></script>

@@ -26,7 +26,8 @@ function defaultState() {
     ach: [],            // açılan rozetler (prestijde kalır)
     clock: 0.12,
     view: 0,
-    home: 0,            // ev seviyesi (HOMES): 0 baraka → 3 villa
+    home: 0,
+    wear: { owned: [], head: null, body: null, hands: null, feet: null, back: null }, // giyim (prestijde kalır)            // ev seviyesi (HOMES): 0 baraka → 3 villa
     energy: 100,        // enerji (uyuyarak dolar)
     rested: 0,          // 'Dinç' bonusunun kalan süresi
     lastSave: Date.now(),

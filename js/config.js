@@ -255,3 +255,26 @@ const NPC = {
   hairs: ['#2b1d0e', '#4a2c17', '#a0522d', '#e6be8a', '#1b1b1b', '#9a9a9a'],
   lines: ['Pardon! 😳', 'Kusura bakma!', 'Bir daha olmaz 🙈', 'Haklısın…', 'Pff, tamam 😒', 'Teşekkürler 👍'],
 };
+
+/* ---------------- Giyim (Market) ---------------- */
+// Her yuvaya (slot) bir parça giyilir. Kıyafetler prestijde kaybolmaz.
+const WEAR_SLOTS = { head: '🎩 Baş', body: '👕 Üst', hands: '🧤 Eller', feet: '👟 Ayak', back: '🎒 Sırt' };
+const CLOTHES = [
+  { id: 'cap',      slot: 'head',  name: 'Güneş Şapkası',      icon: '🧢', cost: 300,   color: '#e63946',
+    desc: 'Gündüz güneşte daha az yorulursun: enerji %30 daha yavaş azalır.' },
+  { id: 'headlamp', slot: 'head',  name: 'Kafa Lambası',       icon: '🔦', cost: 4000,  color: '#ffd166',
+    desc: 'Gece önünü aydınlatır; gece topladığın çöpler +%15 değerli.' },
+  { id: 'raincoat', slot: 'body',  name: 'Yağmurluk',          icon: '🧥', cost: 600,   color: '#ffd60a',
+    desc: 'Yağmurda ıslanmazsın: yağmurun yavaşlatması ve fazladan yorgunluğu yok.' },
+  { id: 'thermal',  slot: 'body',  name: 'Termal Mont',        icon: '🧣', cost: 6000,  color: '#3d5a80',
+    desc: 'Gece soğukta yorulmazsın (gece yorgunluğu yok) ve yağmurun yarısını keser.' },
+  { id: 'gloves',   slot: 'hands', name: 'İş Eldiveni',        icon: '🧤', cost: 1200,  color: '#e9c46a',
+    desc: 'Uzanma mesafesi ve toplama gücü +%15.' },
+  { id: 'sneakers', slot: 'feet',  name: 'Koşu Ayakkabısı',    icon: '👟', cost: 900,   color: '#ffffff',
+    desc: 'Yürürken +%12 hız.' },
+  { id: 'boots',    slot: 'feet',  name: 'Su Geçirmez Bot',    icon: '🥾', cost: 2500,  color: '#6b4f3a',
+    desc: '+%6 hız ve yağmurda kaymazsın (yağmur yavaşlatmaz).' },
+  { id: 'backpack', slot: 'back',  name: 'Büyük Sırt Çantası', icon: '🎒', cost: 1800,  color: '#2a9d8f',
+    desc: 'Çanta kapasitesi +%25.' },
+];
+const RAIN_WALK = { speed: 0.85, drain: 1.6 }; // yağmurluksuz yağmurda yürürken

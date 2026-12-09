@@ -22,7 +22,7 @@ Saf **Vanilla JS** + 3D için gömülü **Three.js** (js/lib/three.min.js, r149)
 | V / 🎥 | Kamera: 3. şahıs → 1. şahıs → 2D |
 | Fare tekerleği | 3D'de yakınlaştır / uzaklaştır |
 | Dokunmatik | Sol altta joystick, ⤒ zıpla, ✋ topla/etkileşim, çöpe dokun |
-| E veya B | Mağazayı aç/kapa |
+| E veya B | 📒 Menüyü aç/kapa (tesis, bölgeler, rozetler, prestij); alışveriş yalnızca Market'te |
 | M | Ses aç/kapa |
 
 ## Dosya yapısı
@@ -41,7 +41,8 @@ js/game.js        Oyun mantığı: toplama, uçuş, çanta, satış, combo, robo
 js/missions.js    Süreli görevler (üretim, ilerleme, ödül)
 js/weather.js     Gün/gece döngüsü, yağmur, şimşek, farlar ve ışık katmanı
 js/achievements.js Başarım rozetleri (her biri kalıcı +%3 kazanç)
-js/home.js        Ev, enerji, uyku ve kahve
+js/home.js        Ev seviyeleri, enerji, uyku, kahve, Market istemi
+js/wear.js        Giyim: kıyafet etkileri, yağmurda ıslanma
 js/render.js      2D kamera ve çizimler, istasyon oku, mini harita
 js/view3d.js      3D görünüm: modeller, ışıklar, gölgeler, gece/yağmur, kamera modları
 js/tex3d.js       Prosedürel dokular (tuğla, oluklu metal, beton, pencereli cephe, kiremit...) ve geometri yardımcıları
@@ -72,6 +73,8 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
 - **Barakadan villaya**: oyuna barakada uyanarak başlarsın. Marketten Küçük Ev ($1.5K) → Müstakil Ev ($25K) → Villa ($500K) alınır;
   her ev daha uzun/güçlü Dinç bonusu verir, Küçük Ev'den itibaren mutfakta kahve var. Ev prestijde kaybolmaz. Evlerin içinde tavan var (1. şahısta görünür).
 - **Market** (istasyonun batısı): ekipman, yükseltme, kozmetik ve ev yalnızca burada satın alınır (kapıda F). Panel her yerden açılıp göz atılabilir.
+- **Giyim** (Market): Güneş Şapkası / Kafa Lambası, Yağmurluk / Termal Mont, İş Eldiveni, Koşu Ayakkabısı / Su Geçirmez Bot, Büyük Sırt Çantası.
+  Yağmurda yağmurluksuz yürürsen %15 yavaşlar ve 1.6x hızlı yorulursun. Kıyafetler karakterin üstünde görünür ve prestijde kaybolmaz.
 - **Evin & enerji**: yürüdükçe ve sürdükçe enerji azalır (gece daha hızlı). %30'un altında yavaşlarsın.
   Evine gir (mini haritada 🏠, kapıda **F**): yatakta uyursan sabah 07:00 olur, enerji dolar, uyurken robotların
   kazandığı para eklenir ve evine göre 1–5 dk **Dinç** olursun (çöpler +%10…+%30 değerli, +%8 hız). Mutfakta kahve: +35 enerji.

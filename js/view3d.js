@@ -281,21 +281,32 @@ const View3D = {
   },
 
   // o verilirse sıradan bir mahalle sakini (yelek/baret yok, saç var)
-  makeWalker(o) {
+  // o: mahalle sakini · w: oyuncunun giydikleri (S.wear)
+  makeWalker(o, w) {
     const g = new THREE.Group();
+    const W = w || {}, coat = W.body === 'raincoat' ? '#ffd60a' : W.body === 'thermal' ? '#3d5a80' : null;
     const skin = this.std(o ? o.skin : '#e0ac84', 0.7), pants = this.std(o ? o.pants : '#24344d', 0.85);
-    const vest = o ? this.std(o.shirt, 0.85) : this.std('#ff8a00', 0.6, 0, { emissive: '#ff6a00', emissiveIntensity: 0.08 });
+    const vest = o ? this.std(o.shirt, 0.85) : coat ? this.std(coat, W.body === 'raincoat' ? 0.3 : 0.9, 0.05) : this.std('#ff8a00', 0.6, 0, { emissive: '#ff6a00', emissiveIntensity: 0.08 });
+    const shoe = W.feet === 'sneakers' ? this.std('#f8f9fa', 0.6) : W.feet === 'boots' ? this.std('#6b4f3a', 0.8) : this.std('#2b2b2b', 0.9);
+    const glove = W.hands === 'gloves' ? this.std('#e9c46a', 0.9) : this.std('#3a5a40', 0.9);
     const refl = this.std('#e9ecef', 0.25, 0.4, { emissive: '#ffffff', emissiveIntensity: 0.15 });
     const legs = [], arms = [];
     for (const z of [4.2, -4.2]) {
       const piv = new THREE.Group(); piv.position.set(0, 27, z);
       piv.add(this.part('box', pants, 6.5, 24, 6.5, 0, -12, 0));
-      piv.add(this.part('box', this.std('#2b2b2b', 0.9), 9, 4, 7, 1.5, -25, 0));   // bot
+      piv.add(this.part('box', shoe, 9, W.feet === 'boots' ? 9 : 4, 7, 1.5, W.feet === 'boots' ? -22.5 : -25, 0));   // ayakkabı / bot
       g.add(piv); legs.push(piv);
     }
     g.add(this.part('box', this.std('#3d5a80', 0.8), 9, 8, 16, 0, 29, 0));         // kalça
-    g.add(this.part('box', vest, 10.5, 19, 17, 0, 42, 0));                          // yelek
-    if (!o) {
+    g.add(this.part('box', vest, coat ? 12 : 10.5, 19, coat ? 18.5 : 17, 0, 42, 0));  // yelek / mont
+    if (coat) g.add(this.part('box', vest, 12.4, 12, 18.6, 0, 28, 0));              // montun eteği
+    if (W.body === 'raincoat') g.add(this.part('sph', vest, 7.4, 5, 7.4, -2.5, 58, 0)); // kapüşon
+    if (W.back === 'backpack') {
+      const bp = this.std('#2a9d8f', 0.8);
+      g.add(this.part('box', bp, 8, 20, 14, -9.5, 42, 0));
+      g.add(this.part('box', this.std('#264653', 0.8), 3, 8, 11, -14, 36, 0));
+    }
+    if (!o && !coat) {
       g.add(this.part('box', refl, 10.8, 2.4, 17.4, 0, 38, 0));
       g.add(this.part('box', refl, 10.8, 2.4, 17.4, 0, 45, 0));
     }
@@ -303,7 +314,7 @@ const View3D = {
       const piv = new THREE.Group(); piv.position.set(0, 50, z);
       piv.add(this.part('box', vest, 5.5, 10, 5.5, 0, -5, 0));
       piv.add(this.part('box', skin, 4.6, 9, 4.6, 0, -14, 0));
-      piv.add(this.part('box', this.std('#3a5a40', 0.9), 5.2, 4, 5.2, 0, -20, 0)); // eldiven
+      piv.add(this.part('box', glove, W.hands === 'gloves' ? 6.2 : 5.2, W.hands === 'gloves' ? 6 : 4, W.hands === 'gloves' ? 6.2 : 5.2, 0, -20, 0)); // eldiven
       g.add(piv); arms.push(piv);
     }
     g.add(this.part('cyl', skin, 3, 3, 3, 0, 52.5, 0));
@@ -312,9 +323,17 @@ const View3D = {
       const hair = this.std(o.hair, 0.9);
       g.add(this.part('sph', hair, 6.6, 4.2, 6.6, -0.6, 62.5, 0));
       if (o.female) g.add(this.part('box', hair, 4, 12, 11, -4.5, 57, 0));
+    } else if (W.head === 'cap') {
+      const cap = this.std('#e63946', 0.8);
+      g.add(this.part('sph', cap, 6.8, 4, 6.8, 0, 63, 0));                             // şapka
+      g.add(this.part('box', cap, 8, 1, 9, 6, 62, 0));                                 // siper
     } else {
       g.add(this.part('sph', this.std('#ffd60a', 0.35, 0.1), 7, 4.4, 7, 0, 63.5, 0)); // baret
       g.add(this.part('cyl', this.std('#ffd60a', 0.35, 0.1), 7.8, 1, 7.8, 0.8, 62, 0));
+      if (W.head === 'headlamp') {
+        g.add(this.part('box', this.std('#222', 0.5), 3, 3.4, 4, 7.2, 63.6, 0));
+        g.add(this.part('box', this.std('#fff3c4', 0.2, 0, { emissive: '#fff3c4', emissiveIntensity: 3 }), 0.8, 2.4, 3, 8.8, 63.6, 0));
+      }
     }
     g.add(this.part('box', this.std('#111', 0.3), 1, 1.4, 2, 6, 60, 2.2));
     g.add(this.part('box', this.std('#111', 0.3), 1, 1.4, 2, 6, 60, -2.2));
@@ -593,6 +612,15 @@ const View3D = {
     wallBox(side / 2, R.h + 6, side, 12);
     wallBox(R.w - side / 2, R.h + 6, side, 12);
     at(P('box', wall, gapW, 20, 12, 0, WH - 10, 0), R.w / 2, R.h + 6);
+    // KAPI: kasa + kapalı kanat + kol + paspas (içeriden görünür)
+    const doorH = WH - 22, frame = this.std(tier === 0 ? '#6b4f3a' : '#f8f9fa', 0.6);
+    for (const dx of [-gapW / 2 + 3, gapW / 2 - 3]) at(P('box', frame, 6, doorH, 16, 0, doorH / 2, 0), R.w / 2 + dx, R.h + 6);
+    at(P('box', frame, gapW, 6, 16, 0, doorH + 1, 0), R.w / 2, R.h + 6);
+    const leaf = tier === 0 ? this.tex('wood', 80, doorH, 40, { color: '#a47148' }) : this.std(['', '#8d5524', '#6b3e26', '#2b2d42'][tier], 0.55);
+    at(P('box', leaf, gapW - 12, doorH - 2, 5, 0, doorH / 2, 0), R.w / 2, R.h + 8);
+    if (tier > 0) for (const yy of [doorH * 0.3, doorH * 0.72]) at(P('box', this.std('#000000', 0.6), gapW - 30, doorH * 0.32, 1, 0, yy, 0), R.w / 2, R.h + 5.2).material = this.std(['', '#7a4a1f', '#5a3420', '#22243a'][tier], 0.5);
+    at(P('sph', this.std('#d4a017', 0.25, 0.9), 2.6, 2.6, 2.6, 0, doorH * 0.48, 0), R.w / 2 + gapW / 2 - 18, R.h + 4);
+    at(P('box', this.std(tier === 0 ? '#bc6c25' : '#6c757d', 0.95), 70, 1.5, 34, 0, 1.3, 0), R.w / 2, R.h - 22);
     // TAVAN: yalnızca alttan görünür (yukarıdaki "oyuncak ev" kamerası içini görmeye devam eder)
     const ceilMat = tier === 0 ? this.tex('metal:#7a7f78', R.w, R.h, 40, { side: THREE.BackSide }) : this.std(tier === 3 ? '#fffaf0' : '#f8f9fa', 0.95, 0, { side: THREE.BackSide });
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 24, R.h + 24).rotateX(-Math.PI / 2), ceilMat);
@@ -1265,7 +1293,7 @@ const View3D = {
       let hd = Math.cos(pt) * D;
       const want = new THREE.Vector3(p.x - fx * hd, Math.max(10, th + Math.sin(pt) * D), p.y - fy * hd);
       // kamera binanın içine girmesin: oyuncudan kameraya doğru ilerle, ilk binada dur
-      const blk = G.facBlockers;
+      const blk = G.facBlockers.concat(World.blockers.filter(b => b.r >= 55)); // tesis, ev ve market duvarları
       if (blk.length) {
         for (let k = 1; k <= 14; k++) {
           const f = k / 14, x = p.x - fx * hd * f, y = p.y - fy * hd * f;
@@ -1374,10 +1402,10 @@ const View3D = {
 
     // oyuncu
     const eq = EQUIPMENT[S.eqTier], veh = !!eq.vehicle, mega = eq.kind === 'mega';
-    const pk = veh ? (mega ? 'mega' : 'truck') : 'walk';
+    const Wr = S.wear, pk = veh ? (mega ? 'mega' : 'truck') : 'walk|' + [Wr.head, Wr.body, Wr.hands, Wr.feet, Wr.back].join();
     if (this.playerKind !== pk) {
       if (this.playerMesh) this.scene.remove(this.playerMesh);
-      this.playerMesh = veh ? this.makeTruck(mega, G.truckBody(mega)) : this.makeWalker();
+      this.playerMesh = veh ? this.makeTruck(mega, G.truckBody(mega)) : this.makeWalker(null, S.wear);
       this.playerKind = pk;
       this.scene.add(this.playerMesh);
     }
@@ -1409,7 +1437,7 @@ const View3D = {
       pm.position.y = air + (p.moving && air <= 0 ? Math.abs(Math.sin(p.step * 1.2)) * 1.6 : 0);
       if (air > 0) { u.legs[0].rotation.z = 0.5; u.legs[1].rotation.z = -0.3; u.arms[0].rotation.z = u.arms[1].rotation.z = -2.2; }
       this.head.intensity = 0;
-      this.walkLight.intensity = Home.inside ? 0 : night * 1.5;
+      this.walkLight.intensity = Home.inside ? 0 : night * (Wear.on('headlamp') ? 3.2 : 1.5);
       this.walkLight.position.set(p.x, 80, p.y);
     }
 

@@ -16,7 +16,8 @@ const STAT_FMT = {
 };
 
 const UI = {
-  tab: 'equip',
+  tab: 'fac',
+  atM: null,
   key: '',
   refreshT: 0,
   achSeen: Infinity,
@@ -47,13 +48,14 @@ const UI = {
       Sfx.init();
       const id = b.dataset.id;
       // ekipman, yükseltme, kozmetik ve ev yalnızca Market'te alınır
-      if (['upg', 'equip', 'cos', 'home'].includes(b.dataset.act) && !Home.atMarket() && !(b.dataset.act === 'cos' && Game.S.cos.owned.includes(id))) {
+      if (['upg', 'equip', 'cos', 'home', 'wear'].includes(b.dataset.act) && !Home.atMarket() && !(b.dataset.act === 'cos' && Game.S.cos.owned.includes(id))) {
         Sfx.error();
         this.toast('🛒 Önce Markete git', 'Mini haritada 🛒 · istasyonun batısında. Kapıda F ile gir.');
         return;
       }
       switch (b.dataset.act) {
         case 'home': Home.buyHome(); break;
+        case 'wear': Wear.buy(id); break;
         case 'upg': Game.buyUpgrade(id); break;
         case 'equip': Game.buyEquipment(+id); break;
         case 'zone': Game.unlockZone(+id); break;
@@ -97,6 +99,18 @@ const UI = {
   },
 
   setOpen(v) { this.open = v; this.el.shop.classList.toggle('open', v); },
+  selectTab(t) {
+    this.tab = t;
+    this.el.tabs.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+    this.forceRefresh();
+  },
+  // Market kapısında F: alışveriş panelini aç
+  openMarket() {
+    this.atM = true; this.el.shop.classList.add('market'); document.getElementById('shopTitle').textContent = '🛒 Market';
+    this.selectTab('equip');
+    this.setOpen(true);
+    this.openedByMarket = true;
+  },
 
   toggleSound() {
     Sfx.init();
@@ -148,7 +162,8 @@ const UI = {
         <li>⌨️ <b>WASD / ok tuşları</b>: baktığın yöne göre yürü (W ileri, S geri, A/D yana; WA/WD çapraz) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna. Telefonda: sol altta joystick, sağda ⤒ zıpla ve ✋ topla.</li>
         <li>🎯 <b>Tıklama</b>: nişangahtaki / imleçteki çöpü al (yoksa en yakın çöpü), çöp atana tıkla. Fare karakteri yürütmez.</li>
         <li>👆 <b>Başta çöpleri tıklayarak toplarsın</b> (fare basılıyken üzerinden geçtiklerin de süpürülür, <b>F</b>: en yakın çöp). <b>Otomatik Toplama</b> yükseltmesi ve El Arabası bunu otomatik yapar.</li>
-        <li>🛒 <b>Market</b> (istasyonun batısı): ekipman, yükseltme, kozmetik ve <b>ev</b> burada satın alınır. Kapıda <b>F</b>. Mağaza panelini her yerden açıp göz atabilirsin.</li>
+        <li>🛒 <b>Market</b> (istasyonun batısı): ekipman, <b>ev</b>, yükseltme, kozmetik ve <b>giyim</b> burada satın alınır (kapıda <b>F</b>). 📒 Menü (E) her yerden açılır: tesis, bölgeler, rozetler, prestij.</li>
+        <li>👕 <b>Giyim</b>: yağmurluk (yağmurda ıslanmazsın), şapka, bot, eldiven, sırt çantası, kafa lambası… Yağmurda yağmurluksuz yavaşlarsın ve çabuk yorulursun.</li>
         <li>🛖 <b>Barakada başlarsın</b>: Küçük Ev → Müstakil Ev → Villa. Daha iyi ev = daha uzun ve güçlü Dinç bonusu; Küçük Ev'den itibaren mutfakta kahve.</li>
         <li>🧍 <b>Mahalle sakinleri</b> yere çöp atar (❗). Yakınına gidip <b>tıkla</b> ya da <b>F</b>: uyarırsın, çöpü sana x2 değerle verir ve bir süre çöp atmaz.</li>
         <li>🚛 <b>Kamyon sürerken:</b> W/S gaz-fren, A/D direksiyon. <b>Space</b> ya da <b>H</b>: korna!</li>
@@ -164,7 +179,7 @@ const UI = {
         <li>🌙 <b>Gece</b> olunca ekran kararır, farların yanar. Gece nadir çöp daha çok çıkar ve çöpler <b>%25 daha değerli</b>!</li>
         <li>🌧️ <b>Yağmurda</b> yol kayar (daha kolay drift), sel daha çok çöp sürükler. Fırtınada şimşek çakar!</li>
         <li>🏅 <b>Rozetler</b> sekmesinden başarımlara bak: her rozet kalıcı <b>+%3</b> kazanç.</li>
-        <li><b>E</b>: mağaza · <b>M</b>: ses</li>
+        <li><b>E</b>: 📒 menü · <b>M</b>: ses</li>
       </ul>`, null, 'Anladım');
     this.el.modalNo.classList.add('hidden');
   },
@@ -277,10 +292,22 @@ const UI = {
     });
     // sekme bildirim noktaları
     const S = Game.S;
+    // Market'te misin? Paneli alışveriş / menü kipine al
+    const atM = Home.atMarket();
+    if (atM !== this.atM) {
+      this.atM = atM;
+      this.el.shop.classList.toggle('market', atM);
+      document.getElementById('shopTitle').textContent = atM ? '🛒 Market' : '📒 Menü';
+      if (!atM && ['equip', 'upg', 'auto', 'wear'].includes(this.tab)) this.selectTab('fac');
+      if (!atM && this.open && this.openedByMarket) { this.setOpen(false); }
+      this.openedByMarket = false;
+      this.forceRefresh();
+    }
     const can = (g) => Object.keys(UPGRADES).some(id => UPGRADES[id].group === g && S.upg[id] < UPGRADES[id].max && S.money >= upgCost(id, S.upg[id]));
     const nextZone = S.zones.indexOf(false);
     const flags = {
-      equip: S.eqTier < EQUIPMENT.length - 1 && S.money >= EQUIPMENT[S.eqTier + 1].cost,
+      equip: (S.eqTier < EQUIPMENT.length - 1 && S.money >= EQUIPMENT[S.eqTier + 1].cost) || (!!Home.nextHome() && S.money >= Home.nextHome().cost),
+      wear: CLOTHES.some(c => !S.wear.owned.includes(c.id) && S.money >= c.cost),
       upg: can('main'),
       auto: can('auto'),
       zones: nextZone > 0 && S.money >= ZONES[nextZone].cost,
@@ -321,7 +348,7 @@ const UI = {
     const G = Game, S = G.S, u = UPGRADES[id], lvl = S.upg[id];
     const maxed = lvl >= u.max, cost = upgCost(id, lvl), can = !maxed && S.money >= cost;
     const cur = STAT_FMT[id](G.stats);
-    const nxt = maxed ? '' : STAT_FMT[id](computeStats({ ...S.upg, [id]: lvl + 1 }, S.eqTier, S.greenPoints, S.facility));
+    const nxt = maxed ? '' : STAT_FMT[id](computeStats({ ...S.upg, [id]: lvl + 1 }, S.eqTier, S.greenPoints, S.facility, S.wear));
     const label = maxed ? (u.max === 1 ? 'AKTİF' : 'MAKS') : money(cost);
     return {
       k: `${id}${lvl}${can ? 1 : 0}`,
@@ -337,10 +364,7 @@ const UI = {
     };
   },
 
-  marketNote() {
-    return Home.atMarket() ? '<div class="note market-ok">🛒 Market\'tesin: istediğini satın alabilirsin.</div>'
-      : '<div class="note market-note">🛒 Satın almak için <b>Market</b>\'e git (mini haritada 🛒, istasyonun batısı). Burada yalnızca göz atabilirsin.</div>';
-  },
+  marketNote() { return ''; },
 
   tab_equip() {
     const S = Game.S;
@@ -423,6 +447,30 @@ const UI = {
     }
     html += `<div class="stats">Otomasyon geliri <b data-live="drate"></b>
       <span style="font-size:11px;color:#7f93a6">Robotlar senin ekipman seviyendeki çöpleri toplar. Sen yokken de (en fazla 2 saat, %50 verimle) çalışırlar.</span></div>`;
+    return { key, html };
+  },
+
+  tab_wear() {
+    const S = Game.S, W = S.wear;
+    let key = `w${W.owned.length}|${Object.values(W).join()}|${Weather.rain > 0.3 ? 'r' : ''}`;
+    let html = '<div class="sec-title">👕 Üzerindekiler</div><div class="wear-doll">';
+    for (const sl in WEAR_SLOTS) { const it = Wear.item(sl); html += `<span>${WEAR_SLOTS[sl]}: <b>${it ? it.icon + ' ' + it.name : '—'}</b></span>`; }
+    html += '</div>';
+    if (Wear.wet() > 0) html += '<div class="note market-note">🌧️ Şu an ıslanıyorsun: daha yavaşsın ve çabuk yoruluyorsun. Yağmurluk işe yarar!</div>';
+    for (const sl in WEAR_SLOTS) {
+      html += `<div class="sec-title">${WEAR_SLOTS[sl]}</div>`;
+      for (const c of CLOTHES.filter(x => x.slot === sl)) {
+        const owned = W.owned.includes(c.id), worn = W[c.slot] === c.id, can = owned || S.money >= c.cost;
+        key += can ? '1' : '0';
+        const tag = worn ? '<span class="tag on">Giyiliyor</span>' : owned ? '<span class="tag">Sahip</span>' : '';
+        const lab = worn ? 'Çıkar' : owned ? 'Giy' : money(c.cost);
+        html += `<div class="card ${worn ? 'active' : ''} ${!owned && can ? 'can' : ''}">
+          <div class="icon">${c.icon}</div>
+          <div class="info"><div class="name">${c.name} ${tag}</div><div class="desc">${c.desc}</div></div>
+          <button class="buy ${owned ? 'blue' : ''}" data-act="wear" data-id="${c.id}" ${can ? '' : 'disabled'}>${lab}</button></div>`;
+      }
+    }
+    html += '<div class="note">Kıyafetler prestijde kaybolmaz.</div>';
     return { key, html };
   },
 

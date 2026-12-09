@@ -99,7 +99,7 @@ body.is3d canvas#game { background: transparent; }
 .shop-title { font-size: 20px; font-weight: 800; letter-spacing: .3px; }
 .close { background: rgba(255,255,255,.07); border: none; color: #fff; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-size: 15px; }
 .close:hover { background: rgba(255,255,255,.15); }
-.tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 4px 10px 10px; }
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px 10px 10px; }
 .tabs button {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 7px 2px; border-radius: 10px; border: 1px solid transparent; cursor: pointer;
@@ -237,3 +237,10 @@ body.locked .crosshair { display: block; }
 
 .note.market-note { background: rgba(255,209,102,.12); border: 1px solid rgba(255,209,102,.45); color: #ffe7a8; }
 .note.market-ok { background: rgba(124,255,155,.10); border: 1px solid rgba(124,255,155,.4); color: #c9ffd6; }
+
+/* Market dışında alışveriş sekmeleri gizli */
+#shop:not(.market) .tabs .shop-only { display: none; }
+#shop.market .shop-title { color: #ffd166; }
+.wear-doll { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.wear-doll span { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 5px 8px; font-size: 12px; }
+.wear-doll span b { color: #ffd166; }
