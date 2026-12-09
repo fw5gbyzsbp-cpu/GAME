@@ -57,6 +57,7 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
 
 ## Mekanikler
 - **Tıklayarak başla**: Maşa ile çöpleri tek tek tıklayarak toplarsın. **Otomatik Toplama** yükseltmesi ($60) ve El Arabası ile sonrası otomatik toplar.
+- **Sokakta karşılaşma**: bir sakin önüne çıkarsa durur, sana döner, el sallayıp başının üstünde baloncukla bir şey söyler (hava, saat, yağmur, kamyon, çocuklar için farklı cümleler), sonra etrafından dolaşıp yoluna devam eder. Bir engele takılan sakin kendine yeni yol bulur.
 - **Mahalle sakinleri**: etrafta dolaşan insanlar yere çöp atar (başlarında ❗). Yaklaşıp tıklarsan / Space: uyarırsın, çöpü sana x2 değerle verir ve 1 dk çöp atmaz.
 - **Market içi**: Market kapısında F ile içeri girilir. Kasiyer, kuyumcu ve reyon görevlisi var; her seferinde farklı görünümlü müşteriler kapıdan girip rafları gezer, kasada öder ve çıkar (en fazla 6, otomatik kapı açılır); girince ve yaklaşınca başlarında konuşma baloncuğuyla selam verirler. Raflar, içecek dolapları, 🛒 Kasa (alışveriş paneli: Ekipman/Ev, Geliştir, Otomasyon, Giyim) ve 💍 Kuyumcu (değerli eşyaları sat).
 - **Komşular**: Kenardaki evlerin kapısında F ile kapı çalınır. Kapının önünde siyah poşet varsa komşu çöplerini verir (çantaya uçar, bazen bahşiş). Poşetler birkaç dakikada yenilenir; gece kimse kapıyı açmaz.

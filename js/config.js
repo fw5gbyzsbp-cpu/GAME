@@ -248,6 +248,15 @@ function marketDoor() { const m = marketPos(); return { x: m.x, y: m.y + MARKET.
 /* ---------------- Mahalle sakinleri ---------------- */
 // Etrafta dolaşan insanlar arada bir yere çöp atar. Yakındayken onlara tıklarsan (ya da Space) uyarırsın:
 // çöpü utanarak sana verirler (x2 değer) ve bir süre çöp atmazlar.
+// sokakta önüne çıkınca söylenenler
+const NPC_CHAT = {
+  day:   ['Merhaba! 👋', 'Kolay gelsin! 🧹', 'Ellerine sağlık, mahalle tertemiz!', 'Pardon, geçebilir miyim? 🙂', 'Bugün hava çok güzel ☀️', 'Selam komşu!', 'Aferin sana, böyle devam! 👍', 'Şuralarda da çöp vardı, bak istersen'],
+  night: ['İyi akşamlar! 🌙', 'Geç oldu, dikkat et!', 'Bu saatte de mi çalışıyorsun? 😮'],
+  rain:  ['Ne yağmur ama! ☔', 'Islanma, hasta olursun!', 'Şemsiyesiz mi çıktın? ☂️'],
+  warned:['Tamam tamam, atmıyorum artık 😅', 'Söz, çöpü kutuya atacağım!'],
+  truck: ['Aa, kamyon! 🚛', 'Dikkat, geçiyorum!', 'Vay, ne kamyon ama!'],
+  kid:   ['Abi/abla merhaba! 😄', 'Ben de büyüyünce çöp toplayacağım!', 'Kamyonun var mı? 🚛'],
+};
 const NPC = {
   count: { park: 14, beach: 16, junk: 9, plant: 9 },
   speed: [38, 62],

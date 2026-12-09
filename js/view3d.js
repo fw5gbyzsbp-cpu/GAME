@@ -1794,7 +1794,19 @@ const View3D = {
       const u = m.userData, sw = n.moving ? Math.sin(n.step * 1.2) * 0.6 : 0;
       u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw;
       u.arms[0].rotation.z = n.throwT > 0 ? 1.6 * (n.throwT / 0.6) : -sw * 0.7; u.arms[1].rotation.z = sw * 0.7;
-      u.flag.visible = n.flag > 0;
+      u.flag.visible = n.flag > 0 && !(n.sayT > 0);
+      // konuşma baloncuğu
+      if (n.sayT > 0) {
+        if (u.bubTxt !== n.sayText) {
+          if (u.bub) { m.remove(u.bub); u.bub.material.map.dispose(); u.bub.material.dispose(); }
+          const w = Math.max(300, Math.min(900, 30 + n.sayText.length * 24));
+          const b = this.label([n.sayText], w * 0.26 / m.scale.x, { w, h: 96, size: 40, bg: 'rgba(255,255,255,.96)', color: '#1b1b1b', border: '#1b1b1b', radius: 40 });
+          b.material.depthTest = false; b.renderOrder = 10;
+          m.add(b); u.bub = b; u.bubTxt = n.sayText;
+        }
+        u.bub.position.y = 96 + Math.sin(t * 3) * 2; u.bub.material.opacity = Math.min(1, n.sayT * 3); u.bub.visible = true;
+      } else if (u.bub) u.bub.visible = false;
+      if (n.talkT > 0) u.arms[0].rotation.z = -2.6 + Math.sin(t * 10) * 0.35; // el sallar
       if (u.umb) { u.umb.visible = Weather.rain > 0.3; if (u.umb.visible && !(n.throwT > 0)) u.arms[1].rotation.z = -0.85; }
       if (n.flag > 0) u.flag.position.y = 92 + Math.sin(t * 6) * 4;
     });

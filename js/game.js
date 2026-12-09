@@ -652,6 +652,26 @@ const Game = {
     return best;
   },
 
+  // konuşma baloncuğu (3D'de başının üstünde, 2D'de yazı)
+  npcSay(n, kind) {
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const k = kind || (n.warned > 0 ? 'warned' : n.kid ? 'kid' : Weather.rain > 0.4 ? 'rain' : Weather.isNight() ? 'night' : 'day');
+    n.sayText = pick(NPC_CHAT[k] || NPC_CHAT.day); n.sayT = 2.8;
+    if (!View3D.active) FX.text(n.x, n.y - 62, n.sayText, '#ffffff', 14);
+    if (Math.hypot(n.x - this.player.x, n.y - this.player.y) < 400) Sfx.click();
+  },
+  // oyuncunun (ya da engelin) yanından dolaşmak için ara nokta
+  npcDetour(n, obstacle) {
+    const p = this.player, ux = Math.cos(n.angle), uy = Math.sin(n.angle);
+    // oyuncunun hangi tarafındaysak o taraftan geç
+    let side = (p.x - n.x) * uy - (p.y - n.y) * ux > 0 ? 1 : -1;
+    if (obstacle) side = Math.random() < 0.5 ? 1 : -1;
+    const fwd = obstacle ? 40 : 60, off = obstacle ? 70 : 62;
+    const bx = obstacle ? n.x : p.x - ux * 20, by = obstacle ? n.y : p.y - uy * 20;
+    n.via = { x: clamp(bx + ux * fwd - uy * off * side, 30, WORLD.w - 30), y: clamp(by + uy * fwd + ux * off * side, this.zone.spawnTop + 10, WORLD.h - 30) };
+    n.idleT = 0;
+  },
+
   warnNpc(n) {
     const p = this.player;
     if (n.flag <= 0) return false;
@@ -661,7 +681,8 @@ const Game = {
     }
     n.flag = 0; n.warned = NPC.warnedFor; n.idleT = 1.6; n.moving = false;
     n.angle = Math.atan2(p.y - n.y, p.x - n.x);
-    FX.text(n.x, n.y - 62, NPC.lines[Math.floor(Math.random() * NPC.lines.length)], '#ffffff', 15);
+    n.sayText = NPC.lines[Math.floor(Math.random() * NPC.lines.length)]; n.sayT = 2.6; n.chatCd = 20;
+    if (!View3D.active) FX.text(n.x, n.y - 62, n.sayText, '#ffffff', 15);
     Sfx.click();
     this.S.stats.warned++;
     // attığı çöpü geri alıp sana verir (x2 değer)
@@ -682,7 +703,15 @@ const Game = {
       n.warned = Math.max(0, n.warned - dt);
       n.flag = Math.max(0, n.flag - dt);
       n.throwT = Math.max(0, n.throwT - dt);
-      if (n.idleT > 0) {
+      n.chatCd = Math.max(0, (n.chatCd || 0) - dt);
+      n.sayT = Math.max(0, (n.sayT || 0) - dt);
+      const ox = n.x, oy = n.y;
+      if (n.talkT > 0) {
+        // önüne çıkan oyuncuyla kısa sohbet: dur, ona dön, sonra etrafından dolaş
+        n.talkT -= dt; n.moving = false;
+        n.angle = lerpAngle(n.angle, Math.atan2(p.y - n.y, p.x - n.x), 1 - Math.exp(-dt * 8));
+        if (n.talkT <= 0) this.npcDetour(n);
+      } else if (n.idleT > 0) {
         n.idleT -= dt; n.moving = false;
         if (n.idleT <= 0) {
           // yeni hedef: genelde yakın bir yer, bazen uzak
@@ -690,8 +719,20 @@ const Game = {
           n.tx = x; n.ty = y;
         }
       } else {
-        const dx = n.tx - n.x, dy = n.ty - n.y, d = Math.hypot(dx, dy);
-        if (d < 12) { n.idleT = rand(1, 5); n.moving = false; }
+        // önce ara nokta (dolanma), sonra asıl hedef
+        const gx = n.via ? n.via.x : n.tx, gy = n.via ? n.via.y : n.ty;
+        const dx = gx - n.x, dy = gy - n.y, d = Math.hypot(dx, dy);
+        // oyuncu tam önündeyse: dur ve konuş (ya da konuştuysa sadece etrafından dolaş)
+        if (!Home.inside && !n.via) {
+          const ux = Math.cos(n.angle), uy = Math.sin(n.angle), rx = p.x - n.x, ry = p.y - n.y;
+          const along = rx * ux + ry * uy, lat = Math.abs(rx * uy - ry * ux), veh = this.isVehicle();
+          if (along > 0 && along < (veh ? 110 : 75) && lat < (veh ? 55 : 32)) {
+            if (n.chatCd <= 0) { n.talkT = 2.2; n.chatCd = 25; this.npcSay(n, veh ? 'truck' : null); continue; }
+            this.npcDetour(n);
+          }
+        }
+        if (d < 12 && n.via) { n.via = null; }
+        else if (d < 12) { n.idleT = rand(1, 5); n.moving = false; }
         else {
           const sp = n.spd * (night ? 0.8 : 1) * (n.kid ? 1.25 : 1);
           n.x += (dx / d) * sp * dt; n.y += (dy / d) * sp * dt;
@@ -704,6 +745,16 @@ const Game = {
       if (!Home.inside && pd < minD && pd > 0.01) { n.x = p.x + (pdx / pd) * minD; n.y = p.y + (pdy / pd) * minD; }
       this.pushOut(n, 10);
       n.x = clamp(n.x, 30, WORLD.w - 30); n.y = clamp(n.y, this.zone.spawnTop + 10, WORLD.h - 30);
+      // takıldı mı? (yürümeye çalışıp ilerleyemiyorsa yeni yol)
+      if (n.moving) {
+        const moved = Math.hypot(n.x - ox, n.y - oy), want = n.spd * dt;
+        n.stuck = moved < want * 0.3 ? (n.stuck || 0) + dt : Math.max(0, (n.stuck || 0) - dt * 2);
+        if (n.stuck > 0.8) {
+          n.stuck = 0;
+          if (!n.via && Math.random() < 0.6) this.npcDetour(n, true);
+          else { n.via = null; const [x, y] = World.randomSpot(n.x, n.y, 150, 600); n.tx = x; n.ty = y; }
+        }
+      }
       // çöp atma
       if (n.warned <= 0) n.litterT -= dt * (night ? 0.6 : 1);
       if (n.litterT <= 0) {
