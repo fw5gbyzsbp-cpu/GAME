@@ -263,3 +263,10 @@ body.locked .crosshair { display: block; }
 .seg button.on { background: #2d6a4f; border-color: #7cff9b; color: #fff; }
 .set-note { display: block; color: #8aa0b4; font-size: 12px; margin: -2px 0 4px; }
 .set-btns { display: flex; justify-content: space-between; margin-top: 18px; gap: 10px; }
+
+/* fare kilitliyken alt ortada küçük ipucu */
+.lock-hint { display: none; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; pointer-events: none;
+  background: rgba(15,22,30,.55); color: #cfd8e3; font-size: 12px; padding: 5px 12px; border-radius: 999px; }
+.lock-hint b { color: #ffd166; }
+body.locked .lock-hint { display: block; }
+body.touch .lock-hint { display: none !important; }

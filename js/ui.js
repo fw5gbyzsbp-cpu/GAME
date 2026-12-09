@@ -108,6 +108,7 @@ const UI = {
   },
   // Market kapısında F: alışveriş panelini aç
   openMarket() {
+    Input.unlock();
     this.atM = true; this.el.shop.classList.add('market'); document.getElementById('shopTitle').textContent = '🛒 Market';
     this.selectTab('equip');
     this.setOpen(true);
@@ -148,6 +149,7 @@ const UI = {
   },
 
   confirm(html, onYes, yesLabel = 'Tamam') {
+    Input.unlock(); // pencere açılınca fare serbest kalsın ki düğmelere tıklanabilsin
     this.el.modalText.innerHTML = html;
     this.el.modalYes.textContent = yesLabel;
     this.el.modalNo.classList.remove('hidden');
@@ -155,12 +157,13 @@ const UI = {
     this.el.modal.classList.remove('hidden');
   },
   closeModal() { this.el.modal.classList.add('hidden'); this.modalYes = null; },
+  modalOpen() { return !this.el.modal.classList.contains('hidden'); },
 
   showHelp() {
     this.confirm(`<h3>♻️ Nasıl Oynanır?</h3>
       <ul>
         <li>🎥 <b>V</b> (ya da 🎥 düğmesi): kamera değiştir: <b>3. şahıs → 1. şahıs → 2D üstten</b>. Fare tekerleği yakınlaştırır.</li>
-        <li>🖱️ <b>3D'de fareyle etrafa bak</b>: oyuna bir kez tıkla, fare kilitlenir (Esc ile bırak). Kilit açılmazsa fareyi basılı tutup sürükle (sağ tık da olur). Telefonda ekranı sürükle.</li>
+        <li>🖱️ <b>3D'de fareyle etrafa bak</b>: oyuna bir kez tıkla, fare kilitlenir (<b>Alt</b>, <b>Tab</b> ya da Esc ile bırak; ⚙️ O ve 📒 E de fareyi bırakır). Kilit açılmazsa fareyi basılı tutup sürükle (sağ tık da olur). Telefonda ekranı sürükle.</li>
         <li>⌨️ <b>WASD / ok tuşları</b>: baktığın yöne göre yürü (W ileri, S geri, A/D yana; WA/WD çapraz) · <b>Shift</b>: koş (enerji hızlı biter) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna · <b>O</b> / ⚙️: ayarlar (ses, grafik, parlaklık, fare hızı). Telefonda: sol altta joystick (sonuna kadar itersen koşarsın), sağda ⤒ zıpla ve ✋ topla.</li>
         <li>🎯 <b>Tıklama</b>: nişangahtaki / imleçteki çöpü al (yoksa en yakın çöpü), çöp atana tıkla. Fare karakteri yürütmez.</li>
         <li>👆 <b>Başta çöpleri tıklayarak toplarsın</b> (fare basılıyken üzerinden geçtiklerin de süpürülür, <b>F</b>: en yakın çöp). <b>Otomatik Toplama</b> yükseltmesi ve El Arabası bunu otomatik yapar.</li>

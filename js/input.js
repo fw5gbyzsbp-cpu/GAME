@@ -21,7 +21,7 @@ const Input = {
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
       document.body.classList.toggle('locked', this.locked);
-      if (this.locked && !this.lockHintShown) { this.lockHintShown = true; UI.toast('🖱️ Fareyle etrafa bak', 'Tıkla: nişangahtaki çöpü al · Esc: imleci serbest bırak'); }
+      if (this.locked && !this.lockHintShown) { this.lockHintShown = true; UI.toast('🖱️ Fareyle etrafa bak', 'Tıkla: nişangahtaki çöpü al · Alt ya da Tab: imleci serbest bırak (ayarlar, menü için)'); }
     });
     document.addEventListener('pointerlockerror', () => {
       if (!this.lockFailed) UI.toast('🖱️ Bakmak için fareyi basılı tutup sürükle', 'Tıkla: çöp topla');
@@ -71,6 +71,14 @@ const Input = {
       }
       if (e.code === 'KeyV' && !e.repeat) { View3D.cycle(); if (View3D.mode === 2) this.unlock(); }
       if ((e.code === 'KeyE' || e.code === 'KeyB') && !e.repeat) this.unlock();
+      // açık bir onay penceresi varsa: F / Enter = evet, Esc = vazgeç
+      if (UI.modalOpen && UI.modalOpen()) {
+        if ((e.code === 'KeyF' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); UI.el.modalYes.click(); }
+        else if (e.code === 'Escape') UI.closeModal();
+        return;
+      }
+      // Alt / Tab: fareyi serbest bırak (tekrar kilitlemek için oyuna tıkla)
+      if ((e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'Tab') && !e.repeat) { e.preventDefault(); this.unlock(); }
       if (e.code === 'KeyF' && !e.repeat) { if (Home.prompt) Home.action(); else Game.grabNearest(); }
       if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) this.jump(); }
       if (e.code === 'KeyH' && !e.repeat) Game.horn();
