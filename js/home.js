@@ -6,6 +6,8 @@
  * ========================================================= */
 const Home = {
   inside: false,
+  where: 'home',      // içerideyken: 'home' (evin) ya da 'market'
+  mBlockers: [],
   saved: null,
   prompt: null,
   sleepT: 0,
@@ -15,11 +17,25 @@ const Home = {
   pos() { return World.home || homePos(Game.zone); },
   tier() { return HOMES[clamp(Game.S.home | 0, 0, HOMES.length - 1)]; },
   // iç oda boyutu ev seviyesine göre
-  applyRoom() { const T = this.tier(); ROOM.w = T.rw; ROOM.h = T.rh; },
+  applyRoom(which = this.where) {
+    if (which === 'market') Object.assign(ROOM, MARKET_ROOM);
+    else { const T = this.tier(); Object.assign(ROOM, HOME_ROOM_AT); ROOM.w = T.rw; ROOM.h = T.rh; }
+  },
+  roomBlockers() { return this.where === 'market' ? this.mBlockers : this.blockers; },
+  // market içindeki noktalar
+  mspots() {
+    const R = MARKET_ROOM;
+    return {
+      shop: { x: R.x0 + R.w / 2, y: R.y0 + 150 },
+      sell: { x: R.x0 + R.w - 160, y: R.y0 + R.h / 2 },
+      exit: { x: R.x0 + R.w / 2, y: R.y0 + R.h - 40 },
+    };
+  },
   door() { const h = this.pos(); return { x: h.x, y: h.y + 100 }; },
   // ev içindeki noktalar
   spots() {
-    const x0 = ROOM.x0, y0 = ROOM.y0;
+    const x0 = HOME_ROOM_AT.x0, y0 = HOME_ROOM_AT.y0, T = this.tier();
+    const ROOM = { w: T.rw, h: T.rh };
     return {
       bed: { x: x0 + 110, y: y0 + 120 },
       coffee: { x: x0 + ROOM.w - 80, y: y0 + 70 },
@@ -29,7 +45,14 @@ const Home = {
 
   init() {
     this.applyRoom();
-    const x0 = ROOM.x0, y0 = ROOM.y0, w = ROOM.w, h = ROOM.h, tier = Game.S.home | 0;
+    const x0 = HOME_ROOM_AT.x0, y0 = HOME_ROOM_AT.y0, w = this.tier().rw, h = this.tier().rh, tier = Game.S.home | 0;
+    // market içi: raflar, kasa, kuyumcu vitrini, dolaplar
+    const M = MARKET_ROOM, mb = [];
+    for (const x of [150, 290]) for (const y of [190, 250, 310]) mb.push({ x: M.x0 + x, y: M.y0 + y, r: 30 });
+    for (const y of [90, 170, 250, 330]) mb.push({ x: M.x0 + 22, y: M.y0 + y, r: 26 });
+    mb.push({ x: M.x0 + M.w / 2 - 55, y: M.y0 + 80, r: 34 }, { x: M.x0 + M.w / 2 + 55, y: M.y0 + 80, r: 34 });
+    mb.push({ x: M.x0 + M.w - 70, y: M.y0 + M.h / 2 - 50, r: 34 }, { x: M.x0 + M.w - 70, y: M.y0 + M.h / 2 + 50, r: 34 });
+    this.mBlockers = mb;
     const b = [{ x: x0 + 85, y: y0 + 95, r: tier === 0 ? 48 : 62 }]; // yatak
     if (tier === 0) b.push({ x: x0 + w * 0.55, y: y0 + h * 0.45, r: 24 }); // sandık
     if (tier >= 1) b.push({ x: x0 + w * 0.53, y: y0 + h * 0.43, r: 40 }, { x: x0 + w - 60, y: y0 + 40, r: 34 }, { x: x0 + w - 30, y: y0 + 110, r: 26 });
@@ -54,11 +77,100 @@ const Home = {
     Save.write(S);
   },
 
-  // Market kapısının önünde misin?
-  atMarket() {
+  // Market'in içinde misin? (alışveriş paneli yalnızca burada)
+  atMarket() { return this.inside && this.where === 'market'; },
+  nearMarketDoor() {
     if (this.inside) return false;
     const d = marketDoor(), p = Game.player;
-    return Math.hypot(p.x - d.x, p.y - d.y) < (Game.isVehicle() ? 190 : 150);
+    return Math.hypot(p.x - d.x, p.y - d.y) < (Game.isVehicle() ? 150 : 90);
+  },
+
+  /* ---------- Komşular ---------- */
+  nearHouse() {
+    if (this.inside || !World.ring) return null;
+    const p = Game.player, r = Game.isVehicle() ? 110 : 80;
+    let best = null, bd = r;
+    for (const h of World.ring) {
+      if (!h.ok) continue;
+      const d = Math.hypot(p.x - h.door.x, p.y - h.door.y);
+      if (d < bd) { bd = d; best = h; }
+    }
+    return best;
+  },
+  neighborName(h) {
+    if (!h.who) { const L = NEIGHBORS.names[h.style] || NEIGHBORS.names.house; h.who = L[Math.floor(Math.random() * L.length)]; }
+    return h.who;
+  },
+  knock(h) {
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const name = this.neighborName(h);
+    Sfx.thud(); setTimeout(() => Sfx.thud(), 160);
+    if (Weather.isNight()) { UI.toast(`🚪 ${name}`, pick(NEIGHBORS.night)); return; }
+    if (!h.ready) { UI.toast(`🚪 ${name}`, pick(NEIGHBORS.no)); return; }
+    const free = Game.stats.capacity - Game.S.bagCount - Game.flyingToPlayer;
+    if (free < 3) { UI.toast(`🚪 ${name}`, 'Poşetler hazır ama çantan dolu! Önce ♻️ istasyonda sat.'); return; }
+    UI.confirm(`<h3>🚪 ${name}</h3>${pick(NEIGHBORS.yes)}<br><br>
+      <small>Poşetlerde birkaç çöp var. İçlerinden <b>değerli eşya</b> (yüzük, kolye, saat…) çıkma şansı sokaktakinden çok daha yüksek!</small>`,
+      () => this.takeBags(h, name), '♻️ Çöpleri al');
+  },
+  takeBags(h, name) {
+    const G = Game, S = G.S, p = G.player;
+    if (!h.ready) return;
+    const pool = {};
+    for (const k in G.zone.pool) if (TRASH_TYPES[k].tier <= S.eqTier && !TRASH_TYPES[k].lifetime) pool[k] = G.zone.pool[k];
+    const free = G.stats.capacity - S.bagCount - G.flyingToPlayer;
+    const n = Math.min(free, randInt(NEIGHBORS.bags[0], NEIGHBORS.bags[1]));
+    for (let k = 0; k < n; k++) {
+      G.spawnOne(h.door.x + rand(-30, 30), h.door.y + rand(-20, 20), weightedPick(pool));
+      const t = G.trash[G.trash.length - 1];
+      t.bag = true; t.born = G.time - 1;
+      G.launch(t, p);
+    }
+    h.ready = false; h.next = rand(NEIGHBORS.refill[0], NEIGHBORS.refill[1]);
+    S.stats.knocks = (S.stats.knocks || 0) + 1;
+    let msg = `${n} çöp çantana geçti`;
+    if (Math.random() < NEIGHBORS.tipChance) {
+      const tip = Math.max(5, Math.round(TRASH_TYPES.can.value * G.totalMult() * rand(4, 10)));
+      G.addMoney(tip); msg += ` · ${money(tip)} bahşiş verdi 🎁`;
+    }
+    Sfx.upgrade();
+    UI.toast(`🙏 ${name}: Teşekkürler!`, msg);
+  },
+  updateRing(dt) {
+    if (!World.ring) return;
+    for (const h of World.ring) if (!h.ready && (h.next -= dt) <= 0) h.ready = true;
+  },
+
+  /* ---------- Değerli eşyalar ---------- */
+  findValuable(x, y) {
+    const G = Game, S = G.S;
+    const v = weightedPick(Object.fromEntries(VALUABLES.map(q => [q.id, q.w])));
+    const V = VALUABLES.find(q => q.id === v);
+    const worth = V.value * G.zone.valueMult * G.stats.prestigeMult;
+    S.valuables[v] = (S.valuables[v] || 0) + 1;
+    S.valWorth += worth;
+    S.stats.valuables = (S.stats.valuables || 0) + 1;
+    if (v === 'diamond') S.stats.diamonds = (S.stats.diamonds || 0) + 1;
+    Sfx.rare(); FX.shake(0.3);
+    FX.text(x, y - 60, `${V.icon} ${V.name}!`, '#ffd23f', 24, { big: true });
+    FX.burst(x, y, '#ffd23f', 24, 260, 4);
+    UI.toast(`${V.icon} ${V.name} buldun!`, `≈ ${money(worth)} · Market'teki 💍 Kuyumcu'da sat`);
+  },
+  valCount() { return VALUABLES.reduce((a, q) => a + (Game.S.valuables[q.id] || 0), 0); },
+  sellValuables() {
+    const S = Game.S, n = this.valCount();
+    if (!n) { UI.toast('💍 Kuyumcu', 'Satacak değerli eşyan yok. Çöplerin ve komşu poşetlerinin içinden çıkar!'); return; }
+    const list = VALUABLES.filter(q => S.valuables[q.id]).map(q => `${q.icon} ${q.name} × ${S.valuables[q.id]}`).join('<br>');
+    UI.confirm(`<h3>💍 Kuyumcu</h3>${list}<br><br>Hepsine <b>${money(S.valWorth)}</b> veriyorum. Anlaştık mı?`, () => {
+      const gain = S.valWorth;
+      Game.addMoney(gain);
+      for (const q of VALUABLES) S.valuables[q.id] = 0;
+      S.valWorth = 0;
+      Sfx.fanfare ? Sfx.fanfare() : Sfx.upgrade();
+      FX.text(Game.player.x, Game.player.y - 60, '+' + money(gain), '#7cff9b', 28, { big: true });
+      UI.toast('💰 Satıldı!', `${n} değerli eşya → ${money(gain)}`);
+      Save.write(S);
+    }, '💰 Sat');
   },
 
   speedMult() {
@@ -92,7 +204,13 @@ const Home = {
 
     // etkileşim istemi
     let pr = null;
-    if (this.inside) {
+    if (this.inside && this.where === 'market') {
+      const sp = this.mspots();
+      const near = (q, r) => Math.hypot(p.x - q.x, p.y - q.y) < r;
+      if (near(sp.shop, 90)) pr = { id: 'shop', text: '🛒 Kasa: alışveriş yap' };
+      else if (near(sp.sell, 90)) pr = { id: 'sell', text: `💍 Kuyumcu: değerli eşya sat${this.valCount() ? ` (${this.valCount()})` : ''}` };
+      else if (near(sp.exit, 70)) pr = { id: 'exit', text: '🚪 Dışarı çık' };
+    } else if (this.inside) {
       const sp = this.spots();
       const near = (q, r) => Math.hypot(p.x - q.x, p.y - q.y) < r;
       if (near(sp.bed, 95)) pr = { id: 'sleep', text: '😴 Uyu (sabaha kadar)' };
@@ -101,7 +219,8 @@ const Home = {
     } else {
       const d = this.door();
       if (Math.hypot(p.x - d.x, p.y - d.y) < (G.isVehicle() ? 110 : 70)) pr = { id: 'enter', text: `${this.tier().icon} İçeri gir` };
-      else if (this.atMarket()) pr = { id: 'market', text: '🛒 Markete gir (alışveriş)' };
+      else if (this.nearMarketDoor()) pr = { id: 'market', text: '🛒 Markete gir' };
+      else { const h = this.nearHouse(); if (h) pr = { id: 'knock', text: h.ready ? '🚪 Kapıyı çal (poşet var!)' : '🚪 Kapıyı çal', h }; }
     }
     this.prompt = pr;
   },
@@ -116,7 +235,10 @@ const Home = {
       case 'exit': return this.exit();
       case 'sleep': return this.sleep();
       case 'coffee': return this.coffee();
-      case 'market': Sfx.door(); UI.openMarket(); UI.toast('🛒 Markettesin', 'Ekipman, ev, yükseltme ve giyim burada'); return;
+      case 'market': return this.enterMarket();
+      case 'shop': Sfx.click(); UI.openMarket(); return;
+      case 'sell': return this.sellValuables();
+      case 'knock': return this.knock(this.prompt.h);
     }
   },
 
@@ -124,7 +246,7 @@ const Home = {
     const G = Game, p = G.player;
     if (!View3D.ok) return this.menu(); // WebGL yoksa basit menü
     this.saved = { angle: p.angle };
-    this.inside = true;
+    this.inside = true; this.where = 'home'; this.applyRoom();
     const sp = this.spots();
     p.x = sp.exit.x; p.y = sp.exit.y - 20; p.vx = p.vy = 0; p.spd = 0; p.angle = -Math.PI / 2;
     Sfx.engine(false, 0, 0);
@@ -145,9 +267,22 @@ const Home = {
     setTimeout(() => UI.toast('🛖 Barakanda uyandın', 'WASD: yürü · kapıda F: dışarı çık · çöp topla, para biriktir, Marketten daha iyi bir ev al!'), 900);
   },
 
+  enterMarket() {
+    const G = Game, p = G.player;
+    if (!View3D.ok) { UI.openMarket(); return; }
+    this.inside = true; this.where = 'market'; this.applyRoom();
+    const sp = this.mspots();
+    p.x = sp.exit.x; p.y = sp.exit.y - 20; p.vx = p.vy = 0; p.spd = 0; p.angle = -Math.PI / 2;
+    Sfx.engine(false, 0, 0); Sfx.door();
+    View3D.snapNext = true; G.fade = 1;
+    UI.toast('🛒 Market', 'Kasa: alışveriş · 💍 Kuyumcu: değerli eşya sat · Kapı: çık');
+  },
+
   exit() {
-    const G = Game, p = G.player, d = this.door();
-    this.inside = false;
+    const G = Game, p = G.player, fromMarket = this.where === 'market';
+    const d = fromMarket ? marketDoor() : this.door();
+    this.inside = false; this.where = 'home'; this.applyRoom();
+    if (fromMarket) { p.x = d.x; p.y = d.y + 30; p.vx = p.vy = 0; p.spd = 0; p.angle = Math.PI / 2; Sfx.door(); View3D.snapNext = true; G.fade = 1; UI.setOpen(false); return; }
     p.x = d.x; p.y = d.y + 45; p.vx = p.vy = 0; p.spd = 0; p.angle = Math.PI / 2;
     Sfx.door();
     View3D.snapNext = true;

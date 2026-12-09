@@ -241,6 +241,7 @@ body.locked .crosshair { display: block; }
 /* Market dışında alışveriş sekmeleri gizli */
 #shop:not(.market) .tabs .shop-only { display: none; }
 #shop.market .shop-title { color: #ffd166; }
+#shop.market .tabs button:not(.shop-only) { display: none; }
 .wear-doll { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .wear-doll span { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 5px 8px; font-size: 12px; }
 .wear-doll span b { color: #ffd166; }

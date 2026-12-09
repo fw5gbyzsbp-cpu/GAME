@@ -162,7 +162,9 @@ const UI = {
         <li>⌨️ <b>WASD / ok tuşları</b>: baktığın yöne göre yürü (W ileri, S geri, A/D yana; WA/WD çapraz) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna. Telefonda: sol altta joystick, sağda ⤒ zıpla ve ✋ topla.</li>
         <li>🎯 <b>Tıklama</b>: nişangahtaki / imleçteki çöpü al (yoksa en yakın çöpü), çöp atana tıkla. Fare karakteri yürütmez.</li>
         <li>👆 <b>Başta çöpleri tıklayarak toplarsın</b> (fare basılıyken üzerinden geçtiklerin de süpürülür, <b>F</b>: en yakın çöp). <b>Otomatik Toplama</b> yükseltmesi ve El Arabası bunu otomatik yapar.</li>
-        <li>🛒 <b>Market</b> (istasyonun batısı): ekipman, <b>ev</b>, yükseltme, kozmetik ve <b>giyim</b> burada satın alınır (kapıda <b>F</b>). 📒 Menü (E) her yerden açılır: tesis, bölgeler, rozetler, prestij.</li>
+        <li>🛒 <b>Market</b> (istasyonun batısı): içine gir (kapıda <b>F</b>): <b>Kasa</b>'da ekipman, ev, yükseltme, kozmetik ve giyim alınır; <b>Kuyumcu</b>'da değerli eşya satılır. 📒 Menü (E) her yerden açılır: tesis, bölgeler, rozetler, prestij.</li>
+        <li>🚪 <b>Komşular</b>: harita kenarındaki evlerin kapısına git, <b>F</b> ile kapıyı çal. Önünde çöp poşeti olanlar çöplerini verir (bazen bahşiş de!). Gece kimse açmaz.</li>
+        <li>💍 <b>Değerli eşyalar</b>: çöplerin içinden yüzük, kolye, saat, eski para, pırlanta çıkabilir (komşu poşetlerinde çok daha sık). Market'in içindeki <b>Kuyumcu</b>'ya sat.</li>
         <li>👕 <b>Giyim</b>: yağmurluk (yağmurda ıslanmazsın), şapka, bot, eldiven, sırt çantası, kafa lambası… Yağmurda yağmurluksuz yavaşlarsın ve çabuk yorulursun.</li>
         <li>🛖 <b>Barakada başlarsın</b>: Küçük Ev → Müstakil Ev → Villa. Daha iyi ev = daha uzun ve güçlü Dinç bonusu; Küçük Ev'den itibaren mutfakta kahve.</li>
         <li>🧍 <b>Mahalle sakinleri</b> yere çöp atar (❗). Yakınına gidip <b>tıkla</b> ya da <b>F</b>: uyarırsın, çöpü sana x2 değerle verir ve bir süre çöp atmaz.</li>
@@ -193,7 +195,8 @@ const UI = {
     this.set('mps', `+${money(G.mps)}/sn`);
     const ratio = S.bagCount / st.capacity;
     this.set('bagText', `${S.bagCount}/${st.capacity}`);
-    this.set('bagValue', S.bagCount > 0 ? `≈ ${money(S.bagValue)} değerinde` : st.autoSell ? '💸 Otomatik satış açık' : 'Boş');
+    const vc = Home.valCount();
+    this.set('bagValue', (S.bagCount > 0 ? `≈ ${money(S.bagValue)} değerinde` : st.autoSell ? '💸 Otomatik satış açık' : 'Boş') + (vc ? ` · 💍${vc} (${money(S.valWorth)})` : ''));
     const w = Math.min(100, ratio * 100).toFixed(1) + '%';
     if (this.cache.bagW !== w) { this.cache.bagW = w; this.el.bagFill.style.width = w; }
     const bagCls = ratio >= 1 ? 'full' : ratio >= 0.8 ? 'warn' : '';
@@ -299,6 +302,7 @@ const UI = {
       this.el.shop.classList.toggle('market', atM);
       document.getElementById('shopTitle').textContent = atM ? '🛒 Market' : '📒 Menü';
       if (!atM && ['equip', 'upg', 'auto', 'wear'].includes(this.tab)) this.selectTab('fac');
+      if (atM && !['equip', 'upg', 'auto', 'wear'].includes(this.tab)) this.selectTab('equip');
       if (!atM && this.open && this.openedByMarket) { this.setOpen(false); }
       this.openedByMarket = false;
       this.forceRefresh();

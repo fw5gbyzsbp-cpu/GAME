@@ -106,6 +106,25 @@ const World = {
     for (let x = -MARKET.W / 2 + 70; x <= MARKET.W / 2 - 70 + 1; x += (MARKET.W - 140) / 2) blockers.push({ x: MP.x + x, y: MP.y, r: 82 });
     this.deco = D;
     this.blockers = blockers.filter(b => b.r > 0);
+    this.buildRing(zone, idx);
+  },
+
+  // Haritayı çevreleyen komşu evleri / kulübeler / depolar / fabrikalar. door: kapı önü (harita içinde)
+  buildRing(zone, idx) {
+    const style = { park: 'house', beach: 'hut', junk: 'containers', plant: 'factory' }[zone.deco] || 'house';
+    const gap = style === 'factory' ? 440 : 300, m = style === 'factory' ? 230 : 150;
+    const W = WORLD.w, H = WORLD.h, top = Math.max(10, zone.spawnTop - 30), list = [];
+    let seed = 1;
+    const add = (x, y, a, dx, dy) => list.push({ x, y, a, seed: seed++ * 97 + idx * 13, style,
+      door: { x: clamp(dx, 40, W - 40), y: clamp(dy, top + 30, H - 40) }, ready: Math.random() < 0.45, next: rand(30, 200), who: null });
+    for (let x = 60; x < W; x += gap) {
+      if (zone.deco !== 'beach') add(x, -m, Math.PI / 2, x, 0);
+      add(x + gap / 2, H + m, -Math.PI / 2, x + gap / 2, H);
+    }
+    for (let y = (zone.deco === 'beach' ? zone.spawnTop + 60 : 60); y < H; y += gap) { add(-m, y, 0, 0, y); add(W + m, y + gap / 2, Math.PI, W, y + gap / 2); }
+    // yolun ya da evimin/marketin önüne düşen kapılar etkileşimsiz kalsın
+    for (const h of list) h.ok = !this.onRoad(h.door.x, h.door.y, 30) && h.y < H + m + 1;
+    this.ring = list;
   },
 
   onRoad(x, y, m = 0) {

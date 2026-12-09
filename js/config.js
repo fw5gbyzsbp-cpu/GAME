@@ -175,6 +175,9 @@ const ACHIEVEMENTS = [
   { id: 'combo150',icon: '⚡', name: 'Durdurulamaz',      desc: '150 combo yap',                    goal: 150,   val: S => S.stats.bestCombo },
   { id: 'warn10',  icon: '👮', name: 'Mahalle Bekçisi',   desc: '10 kez çöp atanı uyar',            goal: 10,    val: S => S.stats.warned || 0 },
   { id: 'warn100', icon: '🏅', name: 'Temiz Mahalle',     desc: '100 kez çöp atanı uyar',           goal: 100,   val: S => S.stats.warned || 0 },
+  { id: 'knock20', icon: '🚪', name: 'İyi Komşu',         desc: '20 komşudan çöp al',               goal: 20,    val: S => S.stats.knocks || 0 },
+  { id: 'val10',   icon: '💍', name: 'Define Avcısı',     desc: '10 değerli eşya bul',              goal: 10,    val: S => S.stats.valuables || 0 },
+  { id: 'val1',    icon: '💎', name: 'Pırlanta Gibi',     desc: 'Bir pırlanta bul',                 goal: 1,     val: S => S.stats.diamonds || 0 },
   { id: 'rare10',  icon: '💎', name: 'Hazine Avcısı',     desc: '10 nadir çöp bul',                 goal: 10,    val: S => S.stats.rare },
   { id: 'rare200', icon: '👑', name: 'Altın Burun',       desc: '200 nadir çöp bul',                goal: 200,   val: S => S.stats.rare },
   { id: 'cart',    icon: '🛒', name: 'Tekerlekli',        desc: 'Çöp El Arabası al',                goal: 1,     val: S => +(S.eqTier >= 1) },
@@ -278,3 +281,34 @@ const CLOTHES = [
     desc: 'Çanta kapasitesi +%25.' },
 ];
 const RAIN_WALK = { speed: 0.85, drain: 1.6 }; // yağmurluksuz yağmurda yürürken
+
+/* ---------------- Değerli eşyalar (çöplerin içinden çıkar, kuyumcuda satılır) ---------------- */
+const VALUABLES = [
+  { id: 'coin',     name: 'Eski Para',   icon: '🪙', value: 150,  w: 30 },
+  { id: 'ring',     name: 'Altın Yüzük', icon: '💍', value: 300,  w: 26 },
+  { id: 'necklace', name: 'Kolye',       icon: '📿', value: 600,  w: 20 },
+  { id: 'watch',    name: 'Kol Saati',   icon: '⌚', value: 1100, w: 16 },
+  { id: 'diamond',  name: 'Pırlanta',    icon: '💎', value: 5000, w: 4 },
+];
+const VALUABLE_CHANCE = { street: 0.006, bag: 0.07 }; // sokak çöpü / komşunun poşeti
+
+/* ---------------- Komşular: kapıyı çal, çöpleri var mı sor ---------------- */
+const NEIGHBORS = {
+  names: {
+    house: ['Ayşe Teyze', 'Mehmet Amca', 'Zeynep Hanım', 'Ali Bey', 'Elif', 'Hasan Usta', 'Fatma Nine', 'Can', 'Selin', 'Murat Bey'],
+    hut: ['Plaj Görevlisi Deniz', 'Balıkçı Rıza', 'Sörfçü Ece', 'Büfeci Kemal', 'Cankurtaran Ozan'],
+    containers: ['Depocu Nuri', 'Forklift Ustası Sema', 'Bekçi Hüseyin', 'Hurdacı Yusuf'],
+    factory: ['Vardiya Amiri Gül', 'Teknisyen Bora', 'Güvenlik Görevlisi Ayhan', 'Mühendis Derya'],
+  },
+  yes: ['Hoş geldin evladım! Kapının önünde poşetler var, alır mısın? 🙏', 'Ah, tam zamanında! Biraz eski eşya ayıkladım, al götür.',
+    'Selam! Şu poşetleri dönüştürürsen çok sevinirim ♻️', 'Gel gel! Bodrumu temizledim, kim bilir içinden ne çıkar 😄'],
+  no: ['Bugün çöpümüz yok, sonra uğra 🙂', 'Az önce attık, yarın gel!', 'Şimdilik bir şey yok, teşekkürler 👋'],
+  night: ['Gece gece kapı mı çalınır! 😠', '(Kimse açmıyor… herkes uyuyor 💤)'],
+  refill: [150, 320],        // poşetin yeniden hazır olma süresi (sn)
+  bags: [5, 9],              // poşetten çıkan çöp sayısı
+  tipChance: 0.35,
+};
+
+/* ---------------- Market içi (sanal koordinatlarda) ---------------- */
+const MARKET_ROOM = { x0: -3600, y0: 1500, w: 720, h: 460 };
+const HOME_ROOM_AT = { x0: -3600, y0: 400 };

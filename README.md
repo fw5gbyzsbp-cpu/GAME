@@ -54,6 +54,9 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
 ## Mekanikler
 - **Tıklayarak başla**: Maşa ile çöpleri tek tek tıklayarak toplarsın. **Otomatik Toplama** yükseltmesi ($60) ve El Arabası ile sonrası otomatik toplar.
 - **Mahalle sakinleri**: etrafta dolaşan insanlar yere çöp atar (başlarında ❗). Yaklaşıp tıklarsan / Space: uyarırsın, çöpü sana x2 değerle verir ve 1 dk çöp atmaz.
+- **Market içi**: Market kapısında F ile içeri girilir. Raflar, içecek dolapları, 🛒 Kasa (alışveriş paneli: Ekipman/Ev, Geliştir, Otomasyon, Giyim) ve 💍 Kuyumcu (değerli eşyaları sat).
+- **Komşular**: Kenardaki evlerin kapısında F ile kapı çalınır. Kapının önünde siyah poşet varsa komşu çöplerini verir (çantaya uçar, bazen bahşiş). Poşetler birkaç dakikada yenilenir; gece kimse kapıyı açmaz.
+- **Değerli eşyalar**: Çöplerden ara sıra 🪙 Eski Para, 💍 Yüzük, 📿 Kolye, ⌚ Saat, 💎 Pırlanta çıkar (sokakta %0.6, komşu poşetlerinde %7). Çantada saklanır, Kuyumcu'da satılır.
 - **Geniş harita**: 4200×3000 (eskisinin ~3.3 katı); dekorlar alana göre ölçeklenir, çöplerin bir kısmı oyuncunun çevresinde doğar. 3D'de sabit nesneler malzemeye göre birleştirilir (performans).
 - **5 ekipman**: Maşa (yürüyerek, tek tek) → Çöp El Arabası (çoklu, ağır çöp) → Vakumlu El Arabası (çekim + e-atık)
   → **Çöp Kamyonu** (sürülebilir: gaz/fren/direksiyon, drift ve lastik izi, motor sesi, korna) → Mıknatıslı Mega Kamyon.

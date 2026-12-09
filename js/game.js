@@ -478,6 +478,8 @@ const Game = {
     } else {
       FX.burst(p.x, p.y, tt.color, 5, 120, 2.5);
     }
+    // çöpün içinden değerli eşya çıkabilir (komşu poşetlerinde çok daha sık)
+    if (Math.random() < (t.bag ? VALUABLE_CHANCE.bag : VALUABLE_CHANCE.street)) Home.findValuable(p.x, p.y);
     if (st.autoSell && S.bagCount >= st.capacity) this.autoSell();
   },
 
@@ -812,7 +814,7 @@ const Game = {
   // daire şeklinde engellerden dışarı it; çarpma hızını döndürür
   pushOut(o, r) {
     let hit = 0;
-    const list = Home.inside && o === this.player ? Home.blockers : this.facBlockers.length ? World.blockers.concat(this.facBlockers) : World.blockers;
+    const list = Home.inside && o === this.player ? Home.roomBlockers() : this.facBlockers.length ? World.blockers.concat(this.facBlockers) : World.blockers;
     for (const b of list) {
       const dx = o.x - b.x, dy = o.y - b.y, m = b.r + r;
       if (Math.abs(dx) > m || Math.abs(dy) > m) continue;
@@ -1233,6 +1235,7 @@ const Game = {
     Missions.update(dt);
     Weather.update(dt);
     Home.update(dt);
+    Home.updateRing(dt);
     Wear.update();
     Achievements.update(dt);
     const sol = this.solarRate();

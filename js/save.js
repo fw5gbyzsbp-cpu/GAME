@@ -22,11 +22,13 @@ function defaultState() {
     bagValue: 0,
     sound: true,
     droneRate: 0,
-    stats: { collected: 0, rare: 0, playTime: 0, bestCombo: 0, missions: 0, premium: 0, crashes: 0, night: 0, boosts: 0, rainDrift: 0, warned: 0 },
+    stats: { collected: 0, rare: 0, playTime: 0, bestCombo: 0, missions: 0, premium: 0, crashes: 0, night: 0, boosts: 0, rainDrift: 0, warned: 0, knocks: 0, valuables: 0, diamonds: 0 },
     ach: [],            // açılan rozetler (prestijde kalır)
     clock: 0.12,
     view: 0,
     home: 0,
+    valuables: { coin: 0, ring: 0, necklace: 0, watch: 0, diamond: 0 },
+    valWorth: 0,        // elindeki değerli eşyaların toplam satış değeri
     wear: { owned: [], head: null, body: null, hands: null, feet: null, back: null }, // giyim (prestijde kalır)            // ev seviyesi (HOMES): 0 baraka → 3 villa
     energy: 100,        // enerji (uyuyarak dolar)
     rested: 0,          // 'Dinç' bonusunun kalan süresi
