@@ -583,8 +583,8 @@ const View3D = {
       for (const [x, z] of [[-10, -7], [10, -7], [-10, 7], [10, 7]]) c.add(P('cyl', this.std('#222', 0.9), 2.5, 2, 2.5, x, 3, z));
       c.position.set(W / 2 - 30 - k * 9, 0, front + 30); g.add(c);
     }
-    const l = this.label(['🛒 Market', 'Ekipman · Yükseltme · Ev'], 100, { w: 320, h: 150, size: 54, bg: 'rgba(15,22,30,.8)' });
-    l.position.y = H + 110; g.add(l);
+    const l = this.label(['🛒 Market'], 90, { w: 320, h: 96, size: 58, bg: 'rgba(15,22,30,.8)' });
+    l.position.y = H + 70; g.add(l);
     return g;
   },
 
