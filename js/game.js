@@ -620,7 +620,7 @@ const Game = {
       if (t && this.tryGrab(t, false)) this.swipeT = 0.12;
     }
     // ipucu: yeni oyuncuya ne yapacağını göster
-    if (nearest && this.S.stats.collected < 6 && this.msgT.hint <= 0) {
+    if (nearest && this.S.stats.collected < 6 && this.msgT.hint <= 0 && !(View3D.active && View3D.mode === 1)) {
       FX.text(nearest.x, nearest.y - 26, '👆 Tıkla ya da F', '#ffd166', 16);
       this.msgT.hint = 2.2;
     }

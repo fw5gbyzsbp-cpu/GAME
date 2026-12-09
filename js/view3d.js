@@ -981,17 +981,26 @@ const View3D = {
   // komşu kapılarının önündeki çöp poşetleri (hazırsa görünür)
   buildBags() {
     if (this.bagGroup) this.scene.remove(this.bagGroup);
-    const grp = this.bagGroup = new THREE.Group(), mat = this.std('#1b1b1b', 0.35, 0.1), tie = this.std('#ffd166', 0.6);
+    const grp = this.bagGroup = new THREE.Group();
+    // gerçek çöp poşeti: şişkin gövde, büzülmüş boyun, sarı bağcık (~0.7 m)
+    if (!this.bagGeo) {
+      const prof = [[0, 0], [5.5, 0.3], [7.6, 2.5], [8.2, 6], [7.6, 9.5], [5.6, 12.2], [2.4, 14], [1.1, 15], [1.6, 16.3], [2.2, 17.6], [0, 18]];
+      const g = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 14);
+      this.bagGeo = jitterGeo(g.toNonIndexed(), 0.16, 21);
+    }
+    const mat = this.std('#1d1f22', 0.28, 0.05), tie = this.std('#ffd166', 0.6), lid = this.std('#2a9d8f', 0.6);
     this.bags = [];
     for (const h of World.ring) {
       if (!h.ok) continue;
       const b = new THREE.Group();
-      b.add(this.part('sph', mat, 11, 14, 11, -8, 13, 0));
-      b.add(this.part('sph', mat, 9, 11, 9, 10, 10, 6));
-      b.add(this.part('cone', tie, 3, 5, 3, -8, 28, 0));
-      // kapıya doğru (haritanın kenarına) yaslı dur
-      const dx = h.x - h.door.x, dy = h.y - h.door.y, d = Math.hypot(dx, dy) || 1;
-      b.position.set(h.door.x + dx / d * 24, 0, h.door.y + dy / d * 24);
+      const b1 = new THREE.Mesh(this.bagGeo, mat); b1.castShadow = true; b.add(b1);
+      const b2 = new THREE.Mesh(this.bagGeo, mat); b2.scale.set(0.85, 0.8, 0.85); b2.position.set(11, 0, 5); b2.rotation.set(0, 1.3, 0.08); b2.castShadow = true; b.add(b2);
+      b.add(this.part('torus', tie, 1.6, 1.6, 1.6, 0, 15.2, 0));
+      b.add(this.part('torus', tie, 1.4, 1.4, 1.4, 11, 12.3, 5));
+      // kapının yanına, yola bakan tarafa koy
+      const dx = h.x - h.door.x, dy = h.y - h.door.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      b.position.set(h.door.x - uy * 34 + ux * 6, 0, h.door.y + ux * 34 + uy * 6);
+      b.rotation.y = Math.random() * Math.PI;
       grp.add(b); this.bags.push([b, h]);
     }
     this.scene.add(grp);
@@ -1089,22 +1098,75 @@ const View3D = {
 
   // çöpler: her tür tek bir köşe renkli model + InstancedMesh (tek çizim çağrısı)
   buildTrashModels() {
+    // ölçü: oyun birimi (1 m ≈ 21 birim, insan ≈ 40). Çöpler görünür olsun diye gerçeğin ~1.6 katı.
     const G = this.geos, C = (geo, color, s, p, r) => ({ geo, color, s, p, r });
-    const ZR = [0, 0, Math.PI / 2];
+    // yatık döner gövde (şişe, kutu): profil [yarıçap, boy] listesi, x ekseni boyunca uzanır
+    const lathe = (pts, seg = 16) => {
+      const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+      g.rotateZ(-Math.PI / 2); return g;
+    };
+    const L = (pts, color, x, y, sz = 1) => C(lathe(pts), color, [1, 1, sz], [x, y, 0]);
+    // plastik şişe (0.5 L), yarı ezik
+    const bottleBody = [[0, 0], [1.6, 0.05], [1.75, 0.4], [1.75, 6.2], [1.45, 7.3], [0.72, 8.4], [0.68, 9.4], [0, 9.4]];
+    // cam şişe (bira), uzun boyunlu
+    const glassBody = [[0, 0], [1.85, 0.05], [1.95, 0.5], [1.95, 6.8], [1.6, 8.1], [0.8, 9.2], [0.72, 11.6], [0.85, 11.9], [0, 11.9]];
+    const crumple = jitterGeo(new THREE.IcosahedronGeometry(1, 2), 0.5, 3);
+    const sheet = jitterGeo(new THREE.BoxGeometry(1, 1, 1, 6, 1, 4), 0.25, 5);
     const defs = {
-      paper: { parts: [C(jitterGeo(new THREE.IcosahedronGeometry(1, 1), 0.55, 3), '#efeadb', [0.8, 0.62, 0.75], [0, 0.55, 0])], rough: 0.95 },
-      bottle: { parts: [C(G.cyl, '#9fd3f2', [0.42, 1.6, 0.42], [0, 0.42, 0], ZR), C(G.taper, '#9fd3f2', [0.2, 0.4, 0.2], [1.0, 0.42, 0], [0, 0, -Math.PI / 2]),
-        C(G.cyl, '#1d4ed8', [0.2, 0.16, 0.2], [1.28, 0.42, 0], ZR), C(G.cyl, '#e63946', [0.43, 0.45, 0.43], [0, 0.42, 0], ZR)], rough: 0.15, opacity: 0.88 },
-      can: { parts: [C(G.cyl, '#d62828', [0.42, 1.2, 0.42], [0, 0.42, 0], ZR), C(G.cyl, '#d9dde1', [0.4, 0.08, 0.4], [0.62, 0.42, 0], ZR), C(G.cyl, '#d9dde1', [0.4, 0.08, 0.4], [-0.62, 0.42, 0], ZR),
-        C(G.cyl, '#f1faee', [0.43, 0.3, 0.43], [0.1, 0.42, 0], ZR)], rough: 0.3, metal: 0.65 },
-      glass: { parts: [C(G.cyl, '#2d8a52', [0.45, 1.5, 0.45], [0, 0.45, 0], ZR), C(G.taper, '#2d8a52', [0.22, 0.6, 0.22], [1.04, 0.45, 0], [0, 0, -Math.PI / 2]),
-        C(G.cyl, '#f1e3c2', [0.47, 0.5, 0.47], [-0.1, 0.45, 0], ZR)], rough: 0.08, opacity: 0.85, metal: 0.1 },
-      cardboard: { parts: [C(G.box, '#b8865a', [1.7, 1.0, 1.3], [0, 0.5, 0]), C(G.box, '#e3cfa1', [1.72, 0.04, 0.3], [0, 1.0, 0]), C(G.box, '#a57449', [0.9, 0.04, 1.32], [0.3, 1.0, 0], [0, 0.2, 0])], rough: 0.95 },
-      scrap: { parts: [C(G.box, '#7d8597', [1.6, 0.18, 0.9], [0, 0.2, 0], [0, 0.3, 0.12]), C(G.box, '#9c6644', [1.2, 0.15, 0.5], [0.1, 0.45, 0.2], [0.3, -0.5, 0]),
-        C(G.cyl8, '#5c677d', [0.18, 1.6, 0.18], [-0.1, 0.35, -0.3], [0.2, 0, 1.4]), C(G.box, '#adb5bd', [0.6, 0.5, 0.6], [-0.5, 0.3, 0.3], [0.4, 0.6, 0])], rough: 0.5, metal: 0.75 },
-      ewaste: { parts: [C(G.box, '#1b5e20', [1.6, 0.12, 1.1], [0, 0.1, 0]), C(G.box, '#111111', [0.4, 0.14, 0.4], [-0.3, 0.22, 0.2]), C(G.box, '#111111', [0.3, 0.12, 0.6], [0.4, 0.22, -0.1]),
-        C(G.box, '#d4a017', [0.9, 0.04, 0.08], [0, 0.18, -0.45]), C(G.box, '#3a3a3a', [0.8, 0.5, 0.5], [0.1, 0.4, 0.55], [0, 0.4, 0]), C(G.cyl8, '#adb5bd', [0.1, 0.8, 0.1], [-0.5, 0.2, -0.3], ZR)], rough: 0.4, metal: 0.3, emissive: 0.15 },
-      gold: { parts: [C(jitterGeo(new THREE.IcosahedronGeometry(1, 0), 0.3, 7), '#ffd23f', [0.6, 0.5, 0.6], [0, 0.45, 0]), C(G.box, '#f4c430', [0.9, 0.35, 0.45], [0.5, 0.2, 0.3], [0, 0.5, 0])], rough: 0.2, metal: 1, emissive: 0.25 },
+      paper: { parts: [
+        C(crumple, '#f3efe2', [2.5, 2.1, 2.4], [-1.2, 2.0, -0.6]),
+        C(sheet, '#e9e4d4', [6.5, 0.25, 4.6], [2.2, 0.2, 1.4], [0, 0.5, 0.06]),
+        C(G.box, '#9aa0a6', [4.4, 0.05, 0.35], [2.0, 0.36, 0.6], [0, 0.5, 0.06]),
+        C(G.box, '#9aa0a6', [4.4, 0.05, 0.35], [2.4, 0.36, 1.6], [0, 0.5, 0.06]),
+      ], rough: 0.95 },
+      bottle: { parts: [
+        L(bottleBody, '#a8dcf5', -4.7, 1.75, 0.82),
+        C(G.cyl, '#1d4ed8', [0.82, 1.2, 0.82], [5.3, 1.75, 0], [0, 0, Math.PI / 2]),
+        C(G.cyl, '#e63946', [1.8, 3.0, 1.52], [-1.2, 1.75, 0], [0, 0, Math.PI / 2]),
+        C(G.cyl, '#ffffff', [1.81, 0.5, 1.53], [-1.2, 1.75, 0], [0, 0, Math.PI / 2]),
+      ], rough: 0.12, opacity: 0.9 },
+      can: { parts: [
+        C(G.cyl, '#d62828', [1.55, 5.2, 1.55], [0, 1.55, 0], [0, 0, Math.PI / 2]),
+        C(G.cyl, '#ced4da', [1.4, 0.35, 1.4], [2.75, 1.55, 0], [0, 0, Math.PI / 2]),
+        C(G.cyl, '#ced4da', [1.4, 0.35, 1.4], [-2.75, 1.55, 0], [0, 0, Math.PI / 2]),
+        C(G.cyl, '#f8f9fa', [1.57, 1.0, 1.57], [0.6, 1.55, 0], [0, 0, Math.PI / 2]),
+        C(G.box, '#adb5bd', [0.1, 0.5, 0.9], [2.95, 2.1, 0]),
+      ], rough: 0.3, metal: 0.6 },
+      glass: { parts: [
+        L(glassBody, '#2d8a52', -6, 1.95),
+        C(G.cyl, '#d4a017', [0.92, 0.5, 0.92], [6.1, 1.95, 0], [0, 0, Math.PI / 2]),
+        C(G.cyl, '#f1e3c2', [1.97, 3.0, 1.97], [-2.4, 1.95, 0], [0, 0, Math.PI / 2]),
+        C(G.cyl, '#f1e3c2', [0.82, 1.2, 0.82], [2.4, 1.95, 0], [0, 0, Math.PI / 2]),
+      ], rough: 0.08, opacity: 0.88, metal: 0.1 },
+      cardboard: { parts: [
+        C(G.box, '#c08a56', [13, 8.5, 10], [0, 4.25, 0]),
+        C(G.box, '#b07a48', [13, 0.25, 4.6], [0, 9.6, 6.6], [-1.0, 0, 0]),      // açık kapak
+        C(G.box, '#b07a48', [13, 0.25, 4.6], [0, 9.6, -6.6], [1.0, 0, 0]),
+        C(G.box, '#e8d3a6', [13.05, 2.0, 0.1], [0, 6.5, 5.03]),                  // bant
+        C(G.box, '#3d3d3d', [2.4, 1.2, 0.1], [-3.5, 3.5, 5.03]),                 // yazı
+        C(G.box, '#3d3d3d', [1.4, 1.2, 0.1], [-0.6, 3.5, 5.03]),
+      ], rough: 0.95 },
+      scrap: { parts: [
+        C(G.box, '#8d99ae', [11, 0.35, 6.5], [0, 0.6, 0], [0.08, 0.3, 0.1]),                     // sac
+        C(G.cyl8, '#6c584c', [0.9, 13, 0.9], [0.5, 1.6, -2.5], [0, 0.4, Math.PI / 2]),            // paslı boru
+        C(G.box, '#9c6644', [5, 0.5, 1.6], [-2.5, 1.8, 2.4], [0.3, -0.5, 0.2]),                   // köşebent
+        C(G.cyl, '#adb5bd', [2.2, 1.2, 2.2], [3.6, 1.3, 2.0], [0.2, 0, 0.3]),                     // dişli
+        C(G.box, '#5c677d', [3, 2.4, 3], [-4, 1.4, -1], [0.3, 0.6, 0.2]),
+      ], rough: 0.55, metal: 0.7 },
+      ewaste: { parts: [
+        C(G.box, '#2b2d42', [10, 1.0, 6.5], [0, 0.6, 0], [0, 0.25, 0]),                          // kırık laptop tabanı
+        C(G.box, '#3a3d5c', [9.6, 0.2, 6.0], [0, 1.15, 0], [0, 0.25, 0]),
+        C(G.box, '#1b1b1b', [10, 6.2, 0.5], [-1.3, 3.6, -3.6], [-0.35, 0.25, 0]),                // ekran kapağı
+        C(G.box, '#4cc9f0', [8.6, 5.0, 0.1], [-1.25, 3.7, -3.3], [-0.35, 0.25, 0]),              // çatlak ekran
+        C(G.box, '#1b5e20', [4.5, 0.3, 3], [5.5, 0.3, 3.5], [0, -0.4, 0]),                       // devre kartı
+        C(G.box, '#d4a017', [3.5, 0.1, 0.3], [5.5, 0.5, 3.0], [0, -0.4, 0]),
+        C(G.cyl8, '#111111', [0.3, 7, 0.3], [4.0, 0.3, -1.5], [0, 0.9, Math.PI / 2]),             // kablo
+      ], rough: 0.4, metal: 0.3, emissive: 0.12 },
+      gold: { parts: [
+        C(jitterGeo(new THREE.IcosahedronGeometry(1, 1), 0.35, 7), '#ffd23f', [2.6, 2.0, 2.4], [0, 1.8, 0]),
+        C(jitterGeo(new THREE.IcosahedronGeometry(1, 1), 0.35, 8), '#f4c430', [1.6, 1.3, 1.5], [2.8, 1.2, 1.2]),
+        C(jitterGeo(new THREE.IcosahedronGeometry(1, 0), 0.3, 9), '#ffe066', [1.1, 0.9, 1.1], [-2.4, 0.9, 1.6]),
+      ], rough: 0.2, metal: 1, emissive: 0.25 },
     };
     this.trashInst = {};
     for (const k in TRASH_TYPES) {
@@ -1756,10 +1818,10 @@ const View3D = {
       const tt = TRASH_TYPES[tr.type], im = this.trashInst[tr.type];
       if (im.count >= 700) continue;
       if (tt.lifetime && tr.life < 5 && tr.state === 0 && Math.sin(t * 18) < 0) continue;
-      let sc = (age < 0.4 ? Math.max(0.01, easeOutBack(age / 0.4)) : 1) * tt.size * 0.75;
+      let sc = (age < 0.4 ? Math.max(0.01, easeOutBack(age / 0.4)) : 1);
       let h = 0;
       if (tr.state === 1) {
-        sc *= tr.fsc; h = 20 + Math.sin(Math.min(1, tr.flyT / 0.7) * Math.PI) * 55;
+        sc *= tr.fsc; h = 12 + Math.sin(Math.min(1, tr.flyT / 0.7) * Math.PI) * 40;
         D.rotation.set(tr.rot * 0.7, tr.rot, tr.rot * 0.5);
       } else {
         D.rotation.set(0, tr.wob * TAU + (tt.rare ? t * 1.2 : 0), 0);
@@ -1774,8 +1836,8 @@ const View3D = {
         if (!gs) { gs = new THREE.Sprite(this.glowMat(tt.glow)); this.glowPool.push(gs); this.scene.add(gs); }
         ng++;
         if (gs.material !== this.glowMat(tt.glow)) gs.material = this.glowMat(tt.glow);
-        const R = tt.size * 4 * (1 + 0.18 * Math.sin(t * 5 + tr.wob * 10));
-        gs.scale.set(R, R, 1); gs.position.set(tr.x, 12 + h, tr.y); gs.visible = true;
+        const R = tt.size * 2.1 * (1 + 0.18 * Math.sin(t * 5 + tr.wob * 10));
+        gs.scale.set(R, R, 1); gs.position.set(tr.x, 6 + h, tr.y); gs.visible = true;
       }
     }
     for (const k in this.trashInst) this.trashInst[k].instanceMatrix.needsUpdate = true;
