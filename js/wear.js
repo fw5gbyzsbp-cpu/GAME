@@ -28,7 +28,9 @@ const Wear = {
   wet() {
     if (Home.inside || Game.isVehicle() || Weather.rain < 0.3) return 0;
     if (this.on('raincoat')) return 0;
-    return this.on('thermal') ? 0.5 : 1;
+    let w = this.on('thermal') ? 0.5 : 1;
+    if (this.on('umbrella')) w *= 0.35; // şemsiye ıslanmanın çoğunu keser
+    return w;
   },
   speedMult() {
     if (Game.isVehicle()) return 1;
@@ -52,7 +54,8 @@ const Wear = {
     const w = this.wet();
     if (w > 0 && !this.warned) {
       this.warned = true;
-      UI.toast('🌧️ Islanıyorsun!', `Yavaşladın ve daha çabuk yoruluyorsun. Marketten 🧥 Yağmurluk alabilirsin.`);
+      if (this.on('umbrella')) UI.toast('☂️ Şemsiyeni açtın', 'Biraz ıslanıyorsun ama çok değil. Yağmurlukla tamamen kuru kalırsın.');
+      else UI.toast('🌧️ Islanıyorsun!', `Yavaşladın ve daha çabuk yoruluyorsun. Marketten ☂️ Şemsiye ya da 🧥 Yağmurluk alabilirsin.`);
     }
     if (Weather.rain < 0.1) this.warned = false;
   },

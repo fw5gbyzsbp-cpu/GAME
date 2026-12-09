@@ -29,7 +29,7 @@ function defaultState() {
     home: 0,
     valuables: { coin: 0, ring: 0, necklace: 0, watch: 0, diamond: 0 },
     valWorth: 0,        // elindeki değerli eşyaların toplam satış değeri
-    wear: { owned: [], head: null, body: null, hands: null, feet: null, back: null }, // giyim (prestijde kalır)            // ev seviyesi (HOMES): 0 baraka → 3 villa
+    wear: { owned: [], head: null, body: null, hands: null, feet: null, back: null, acc: null }, // giyim (prestijde kalır)            // ev seviyesi (HOMES): 0 baraka → 3 villa
     energy: 100,        // enerji (uyuyarak dolar)
     rested: 0,          // 'Dinç' bonusunun kalan süresi
     lastSave: Date.now(),

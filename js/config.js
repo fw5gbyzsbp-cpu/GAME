@@ -264,7 +264,7 @@ const NPC = {
 
 /* ---------------- Giyim (Market) ---------------- */
 // Her yuvaya (slot) bir parça giyilir. Kıyafetler prestijde kaybolmaz.
-const WEAR_SLOTS = { head: '🎩 Baş', body: '👕 Üst', hands: '🧤 Eller', feet: '👟 Ayak', back: '🎒 Sırt' };
+const WEAR_SLOTS = { head: '🎩 Baş', body: '👕 Üst', hands: '🧤 Eller', feet: '👟 Ayak', back: '🎒 Sırt', acc: '☂️ Aksesuar' };
 const CLOTHES = [
   { id: 'cap',      slot: 'head',  name: 'Güneş Şapkası',      icon: '🧢', cost: 300,   color: '#e63946',
     desc: 'Gündüz güneşte daha az yorulursun: enerji %30 daha yavaş azalır.' },
@@ -274,6 +274,8 @@ const CLOTHES = [
     desc: 'Yağmurda ıslanmazsın: yağmurun yavaşlatması ve fazladan yorgunluğu yok.' },
   { id: 'thermal',  slot: 'body',  name: 'Termal Mont',        icon: '🧣', cost: 6000,  color: '#3d5a80',
     desc: 'Gece soğukta yorulmazsın (gece yorgunluğu yok) ve yağmurun yarısını keser.' },
+  { id: 'umbrella', slot: 'acc',   name: 'Şemsiye',            icon: '☂️', cost: 250,   color: '#e63946',
+    desc: 'Yağmurda açarsın: ıslanma %65 azalır. Yağmurlukla birlikte tamamen kuru kalırsın; termal montla da çok az ıslanırsın.' },
   { id: 'gloves',   slot: 'hands', name: 'İş Eldiveni',        icon: '🧤', cost: 1200,  color: '#e9c46a',
     desc: 'Uzanma mesafesi ve toplama gücü +%15.' },
   { id: 'sneakers', slot: 'feet',  name: 'Koşu Ayakkabısı',    icon: '👟', cost: 900,   color: '#ffffff',

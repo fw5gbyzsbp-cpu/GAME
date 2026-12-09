@@ -339,7 +339,20 @@ const View3D = {
     g.add(this.part('box', this.std('#111', 0.3), 1, 1.4, 2, 6, 60, 2.2));
     g.add(this.part('box', this.std('#111', 0.3), 1, 1.4, 2, 6, 60, -2.2));
     const tool = new THREE.Group(); g.add(tool);
-    g.userData = { legs, arms, tool, toolTier: -1 };
+    let umb = null;
+    if (W.acc === 'umbrella') {
+      // açık şemsiye: sağ elde, başın üstünde (yalnız yağmurda görünür)
+      umb = new THREE.Group();
+      const cc = W.umbColor || '#e63946';
+      umb.add(this.part('cyl', this.std('#2b2d42', 0.4, 0.6), 0.8, 48, 0.8, 0, 24, 0));
+      const can = new THREE.Mesh(new THREE.ConeGeometry(26, 11, 8, 1, true), this.std(cc, 0.55, 0, { side: THREE.DoubleSide, flatShading: true }));
+      can.position.y = 50; can.castShadow = true; umb.add(can);
+      const rim = new THREE.Mesh(new THREE.ConeGeometry(26.5, 2, 8, 1, true), this.std('#ffffff', 0.6, 0, { side: THREE.DoubleSide }));
+      rim.position.y = 45; umb.add(rim);
+      umb.add(this.part('sph', this.std('#2b2d42', 0.4), 1.4, 1.4, 1.4, 0, 56.5, 0));
+      umb.position.set(4, 30, -7); umb.visible = false; g.add(umb);
+    }
+    g.userData = { legs, arms, tool, toolTier: -1, umb };
     return g;
   },
 
@@ -778,7 +791,7 @@ const View3D = {
     at(P('box', wall, gapW, 20, 12, 0, WH - 10, 0), R.w / 2, R.h + 6);
     // otomatik cam kapı
     const glass = this.std('#9cd3f0', 0.08, 0.3, { transparent: true, opacity: 0.45 });
-    for (const dx of [-24, 24]) at(P('box', glass, 46, WH - 24, 3, 0, (WH - 24) / 2, 0), R.w / 2 + dx, R.h + 8);
+    this.mDoors = [-24, 24].map(dx => ({ m: at(P('box', glass, 46, WH - 24, 3, 0, (WH - 24) / 2, 0), R.w / 2 + dx, R.h + 8), dx, o: 0 }));
     at(P('box', this.std('#495057', 0.4, 0.6), gapW, 4, 14, 0, WH - 22, 0), R.w / 2, R.h + 6);
     // tavan + ışık panelleri
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 24, R.h + 24).rotateX(-Math.PI / 2), this.std('#f1f3f5', 0.95, 0, { side: THREE.BackSide }));
@@ -827,7 +840,6 @@ const View3D = {
       cashier: mk({ skin: '#e0ac69', pants: '#22223b', shirt: '#e63946', hair: '#2b1d0e', female: true }, R.w / 2, 48, Math.PI / 2, { name: 'Kasiyer Elif' }),
       jeweler: mk({ skin: '#c68642', pants: '#2b2d42', shirt: '#6c584c', hair: '#9a9a9a' }, R.w - 40, R.h / 2, Math.PI, { name: 'Kuyumcu Hasan Usta' }),
       clerk: mk({ skin: '#f1c27d', pants: '#1d3557', shirt: '#e63946', hair: '#4a2c1a' }, 250, 180, 0, { name: 'Reyon görevlisi', walk: { x0: 250, x1: 250, y0: 160, y1: 340 } }),
-      shopper: mk({ skin: '#8d5524', pants: '#6d6875', shirt: '#2a9d8f', hair: '#111', female: true }, 410, 300, Math.PI / 2, { walk: { x0: 400, x1: 400, y0: 170, y1: 360 } }),
     };
     // kasiyerin yeleği (kırmızı tişört + market logosu yok; basitçe boyunda yaka kartı)
     this.mNpc.cashier.m.add(this.part('box', this.std('#ffffff', 0.5), 1, 4, 3, 5, 44, 2));
@@ -858,9 +870,83 @@ const View3D = {
     this.mroom.add(b);
     n.bubble = b; n.bubbleT = dur; n.talkT = dur;
   },
+  /* ---------- market müşterileri: kapıdan girer, rafları gezer, kasada öder, çıkar ---------- */
+  newShopper(seedStage) {
+    const pick = a => a[Math.floor(Math.random() * a.length)], R = MARKET_ROOM;
+    const o = { shirt: pick(NPC.shirts), pants: pick(NPC.pants), skin: pick(NPC.skins), hair: pick(NPC.hairs), female: Math.random() < 0.5 };
+    const kid = Math.random() < 0.12;
+    const m = this.makeWalker(o);
+    m.scale.setScalar(WALK_SCALE * (kid ? 0.72 : 1));
+    // elinde alışveriş sepeti
+    if (!kid && Math.random() < 0.75) {
+      const bk = new THREE.Group(), bc = this.std(pick(['#e63946', '#457b9d', '#2a9d8f', '#ffbe0b']), 0.6);
+      bk.add(this.part('box', bc, 9, 6, 7, 0, 0, 0));
+      bk.add(this.part('box', this.std(pick(NPC.shirts), 0.7), 6, 3, 5, 0, 3.5, 0));
+      bk.position.set(3, 26, 13); m.add(bk);
+    }
+    this.mroom.add(m);
+    // yol: kapı → koridor → raf önünde dur → (bazen bir raf daha) → kasa → kapı
+    const aisles = [92, 250, 410, 520], A = pick(aisles), B = pick(aisles);
+    const door = { x: R.w / 2 + (Math.random() - 0.5) * 40, y: R.h + 30 };
+    const path = [
+      { x: door.x, y: R.h - 50 },
+      { x: A, y: 365 },
+      { x: A, y: 175 + Math.random() * 150, wait: 2 + Math.random() * 4, face: A === 92 ? Math.PI : A === 250 ? (Math.random() < 0.5 ? 0 : Math.PI) : A === 410 ? Math.PI : 0 },
+    ];
+    if (Math.random() < 0.5 && B !== A) path.push({ x: A, y: 365 }, { x: B, y: 365 }, { x: B, y: 175 + Math.random() * 150, wait: 1.5 + Math.random() * 3, face: B === 92 ? Math.PI : 0 });
+    const qx = R.w / 2 + 30 + (Math.random() - 0.5) * 30;
+    path.push({ x: B !== A && path.length > 3 ? B : A, y: 140 }, { x: qx, y: 120, wait: 2.5 + Math.random() * 2, face: -Math.PI / 2, pay: true },
+      { x: 470, y: 150 }, { x: 470, y: 365 }, { x: door.x, y: R.h - 50 }, { x: door.x, y: R.h + 30, gone: true });
+    const s = { m, x: door.x, y: R.h + 10, a: -Math.PI / 2, path, i: 0, w: 0, step: 0, kid, spd: 40 + Math.random() * 15 };
+    if (seedStage) { const k = Math.min(path.length - 3, 1 + Math.floor(Math.random() * 3)); s.i = k; s.x = path[k - 1].x; s.y = path[k - 1].y; }
+    this.mShop.push(s);
+  },
+  updateShoppers(dt, t) {
+    const R = MARKET_ROOM;
+    this.mShopT = (this.mShopT || 0) - dt;
+    if (this.mShopT <= 0 && this.mShop.length < 6) { this.mShopT = 3 + Math.random() * 6; this.newShopper(false); }
+    for (const s of this.mShop) {
+      const u = s.m.userData, q = s.path[s.i];
+      let moving = false;
+      if (s.w > 0) {
+        s.w -= dt;
+        if (q && q.face !== undefined) s.a = lerpAngle(s.a, q.face, 0.12);
+        if (s.w <= 0) s.i++;
+      } else if (q) {
+        const dx = q.x - s.x, dy = q.y - s.y, d = Math.hypot(dx, dy);
+        if (d < 3) {
+          if (q.gone) { s.dead = true; continue; }
+          if (q.wait) {
+            s.w = q.wait;
+            if (q.pay && (!this.payT || t - this.payT > 6)) { this.payT = t; this.say('cashier', ['Teşekkürler, iyi günler! 🙂', 'Poşet ister misiniz?', 'Kartla mı nakit mi?', 'Yine bekleriz! 👋'][Math.floor(Math.random() * 4)], 2.6); }
+          } else s.i++;
+        } else {
+          const v = Math.min(d, s.spd * dt);
+          s.x += dx / d * v; s.y += dy / d * v; s.a = lerpAngle(s.a, Math.atan2(dy, dx), 0.25); moving = true;
+        }
+      }
+      s.step += moving ? dt * 9 : 0;
+      const sw = moving ? Math.sin(s.step) * 0.6 : 0;
+      u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw;
+      u.arms[0].rotation.z = -sw * 0.7; u.arms[1].rotation.z = (s.w > 0 && q && !q.pay ? -1.2 : sw * 0.7); // rafa uzanır
+      s.m.position.set(R.x0 + s.x, moving ? Math.abs(Math.sin(s.step)) * 1.2 : 0, R.y0 + s.y);
+      s.m.rotation.y = -s.a;
+    }
+    for (const s of this.mShop) if (s.dead) this.mroom.remove(s.m);
+    this.mShop = this.mShop.filter(s => !s.dead);
+  },
   updateMarketNpcs(dt, t) {
     if (!this.mNpc) return;
     const p = Game.player, R = MARKET_ROOM;
+    if (!this.mShop) { this.mShop = []; for (let k = 0; k < 3; k++) this.newShopper(true); }
+    this.updateShoppers(dt, t);
+    // otomatik kapı: biri yaklaşınca kayarak açılır
+    const near = (x, y) => Math.abs(x - R.w / 2) < 70 && Math.abs(y - R.h) < 70;
+    const open = near(p.x - R.x0, p.y - R.y0) || this.mShop.some(s => near(s.x, s.y));
+    for (const d of this.mDoors || []) {
+      d.o = lerp(d.o, open ? 1 : 0, 1 - Math.exp(-dt * 6));
+      d.m.position.x = R.x0 + R.w / 2 + d.dx + Math.sign(d.dx) * 44 * d.o;
+    }
     for (const k in this.mNpc) {
       const n = this.mNpc[k], u = n.m.userData;
       let moving = false;
@@ -1562,7 +1648,7 @@ const View3D = {
 
     // oyuncu
     const eq = EQUIPMENT[S.eqTier], veh = !!eq.vehicle, mega = eq.kind === 'mega';
-    const Wr = S.wear, pk = veh ? (mega ? 'mega' : 'truck') : 'walk|' + [Wr.head, Wr.body, Wr.hands, Wr.feet, Wr.back].join();
+    const Wr = S.wear, pk = veh ? (mega ? 'mega' : 'truck') : 'walk|' + [Wr.head, Wr.body, Wr.hands, Wr.feet, Wr.back, Wr.acc].join();
     if (this.playerKind !== pk) {
       if (this.playerMesh) this.scene.remove(this.playerMesh);
       this.playerMesh = veh ? this.makeTruck(mega, G.truckBody(mega)) : this.makeWalker(null, S.wear);
@@ -1598,6 +1684,10 @@ const View3D = {
       const air = p.z || 0;
       pm.position.y = air + (p.moving && air <= 0 ? Math.abs(Math.sin(p.step * 1.2)) * 1.6 : 0);
       if (air > 0) { u.legs[0].rotation.z = 0.5; u.legs[1].rotation.z = -0.3; u.arms[0].rotation.z = u.arms[1].rotation.z = -2.2; }
+      if (u.umb) {
+        u.umb.visible = !Home.inside && Weather.rain > 0.3 && this.mode !== 1;
+        if (u.umb.visible) u.arms[1].rotation.z = -0.85; // şemsiyeyi tutan kol
+      }
       this.head.intensity = 0;
       this.walkLight.intensity = Home.inside ? 0 : night * (Wear.on('headlamp') ? 3.2 : 1.5);
       this.walkLight.position.set(p.x, 80, p.y);
@@ -1633,7 +1723,8 @@ const View3D = {
     });
     const far2n = 2600 * 2600;
     this.sync(G.npcs.filter(n => (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < far2n), n => {
-      const m = this.makeWalker(n); m.scale.setScalar(WALK_SCALE * (n.kid ? 0.72 : 1));
+      if (n.umb === undefined) n.umb = Math.random() < 0.65 ? NPC.shirts[Math.floor(Math.random() * NPC.shirts.length)] : null;
+      const m = this.makeWalker(n, n.umb ? { acc: 'umbrella', umbColor: n.umb } : null); m.scale.setScalar(WALK_SCALE * (n.kid ? 0.72 : 1));
       const f = new THREE.Sprite(this.flagMat()); f.scale.set(26, 26, 1); f.position.y = 92; m.add(f); m.userData.flag = f;
       return m;
     }, (m, n) => {
@@ -1642,6 +1733,7 @@ const View3D = {
       u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw;
       u.arms[0].rotation.z = n.throwT > 0 ? 1.6 * (n.throwT / 0.6) : -sw * 0.7; u.arms[1].rotation.z = sw * 0.7;
       u.flag.visible = n.flag > 0;
+      if (u.umb) { u.umb.visible = Weather.rain > 0.3; if (u.umb.visible && !(n.throwT > 0)) u.arms[1].rotation.z = -0.85; }
       if (n.flag > 0) u.flag.position.y = 92 + Math.sin(t * 6) * 4;
     });
     this.sync(G.drones, () => this.makeDrone(), (m, d) => {
