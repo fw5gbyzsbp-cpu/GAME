@@ -11,6 +11,7 @@
   View3D.init();
   Input.init(canvas);
   UI.init();
+  Settings.apply();
   if (Game.fresh) Home.startInside(); // yeni oyun barakada başlar
 
   let last = performance.now();

@@ -8,7 +8,7 @@ const Sfx = (() => {
   let engGain = null, engOsc = null, engOsc2 = null, engFilter = null;
   let rainGain = null, rainLP = null;
   const last = {};
-  const VOL = 0.55;
+  let VOL = 0.55, AMB = 0.6, rainLevel = 0, rainInside = false;
 
   function init() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
@@ -99,6 +99,8 @@ const Sfx = (() => {
   const api = {
     init,
     get enabled() { return enabled; },
+    setVolume(x) { VOL = 0.55 * x; if (master) master.gain.setTargetAtTime(enabled ? VOL : 0, ctx.currentTime, 0.03); },
+    setAmbient(x) { AMB = x; if (rainGain) rainGain.gain.setTargetAtTime(enabled ? rainLevel * (rainInside ? 0.025 : 0.05) * AMB / 0.6 : 0, ctx.currentTime, 0.2); },
     setEnabled(v) {
       enabled = v;
       if (master) master.gain.setTargetAtTime(v ? VOL : 0, ctx.currentTime, 0.03);
@@ -233,7 +235,8 @@ const Sfx = (() => {
     rain(level) {
       if (!rainGain) return;
       const inside = typeof Home !== 'undefined' && Home.inside;
-      rainGain.gain.setTargetAtTime(enabled ? level * (inside ? 0.025 : 0.05) : 0, ctx.currentTime, 0.6);
+      rainLevel = level; rainInside = inside;
+      rainGain.gain.setTargetAtTime(enabled ? level * (inside ? 0.025 : 0.05) * AMB / 0.6 : 0, ctx.currentTime, 0.6);
       rainLP.frequency.setTargetAtTime(inside ? 700 : 2200, ctx.currentTime, 0.4); // içeride çatıdan boğuk gelir
     },
     thunder(delay = 0.4) {

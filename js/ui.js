@@ -80,6 +80,8 @@ const UI = {
     E.btnClose.addEventListener('click', () => this.setOpen(false));
     E.btnSound.addEventListener('click', () => this.toggleSound());
     E.btnHelp.addEventListener('click', () => this.showHelp());
+    document.getElementById('btnSettings').addEventListener('click', () => { Sfx.init(); Settings.toggle(); });
+    document.getElementById('settings').addEventListener('click', e => { if (e.target.id === 'settings') Settings.close(); });
     E.btnView.addEventListener('click', () => { Sfx.init(); View3D.cycle(); });
     document.getElementById('actBtn').addEventListener('click', () => Home.action());
     setTimeout(() => document.getElementById('camHint').classList.add('gone'), 12000);
@@ -159,7 +161,7 @@ const UI = {
       <ul>
         <li>🎥 <b>V</b> (ya da 🎥 düğmesi): kamera değiştir: <b>3. şahıs → 1. şahıs → 2D üstten</b>. Fare tekerleği yakınlaştırır.</li>
         <li>🖱️ <b>3D'de fareyle etrafa bak</b>: oyuna bir kez tıkla, fare kilitlenir (Esc ile bırak). Kilit açılmazsa fareyi basılı tutup sürükle (sağ tık da olur). Telefonda ekranı sürükle.</li>
-        <li>⌨️ <b>WASD / ok tuşları</b>: baktığın yöne göre yürü (W ileri, S geri, A/D yana; WA/WD çapraz) · <b>Shift</b>: koş (enerji hızlı biter) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna. Telefonda: sol altta joystick (sonuna kadar itersen koşarsın), sağda ⤒ zıpla ve ✋ topla.</li>
+        <li>⌨️ <b>WASD / ok tuşları</b>: baktığın yöne göre yürü (W ileri, S geri, A/D yana; WA/WD çapraz) · <b>Shift</b>: koş (enerji hızlı biter) · <b>Space</b>: zıpla · <b>F</b>: etkileşim / en yakın çöp · <b>H</b>: korna · <b>O</b> / ⚙️: ayarlar (ses, grafik, parlaklık, fare hızı). Telefonda: sol altta joystick (sonuna kadar itersen koşarsın), sağda ⤒ zıpla ve ✋ topla.</li>
         <li>🎯 <b>Tıklama</b>: nişangahtaki / imleçteki çöpü al (yoksa en yakın çöpü), çöp atana tıkla. Fare karakteri yürütmez.</li>
         <li>👆 <b>Başta çöpleri tıklayarak toplarsın</b> (fare basılıyken üzerinden geçtiklerin de süpürülür, <b>F</b>: en yakın çöp). <b>Otomatik Toplama</b> yükseltmesi ve El Arabası bunu otomatik yapar.</li>
         <li>🛒 <b>Market</b> (istasyonun batısı): içine gir (kapıda <b>F</b>): <b>Kasa</b>'da ekipman, ev, yükseltme, kozmetik ve giyim alınır; <b>Kuyumcu</b>'da değerli eşya satılır. 📒 Menü (E) her yerden açılır: tesis, bölgeler, rozetler, prestij.</li>

@@ -15,6 +15,7 @@ Saf **Vanilla JS** + 3D için gömülü **Three.js** (js/lib/three.min.js, r149)
 | Fare (3D) | Etrafa bak: oyuna tıkla → fare kilitlenir (Esc bırakır); kilit yoksa basılı tutup sürükle / sağ tık sürükle; telefonda ekranı sürükle |
 | WASD / ok tuşları | Baktığın yöne göre yürü: W ileri, S geri, A/D yana, WA/WD çapraz (2D: ekran yönleri) |
 | Space | Zıpla (kamyondayken korna) |
+| O / ⚙️ | Ayarlar: genel ses, yağmur sesi, grafik kalitesi (Düşük/Orta/Yüksek), parlaklık (gama), görüş açısı (FOV), fare hassasiyeti, Y eksenini ters çevirme. Tarayıcıda saklanır |
 | Shift (basılı) | Koş: ~1.6 kat hızlı ama enerji 4 kat hızlı biter; enerji %12'nin altındaysa koşamazsın (telefonda joystick'i sonuna kadar it) |
 | F | Etkileşim: eve gir/çık, uyu, kahve; yoksa çöp atanı uyar / en yakın çöpü kap |
 | Tıklama | Nişangahtaki/imleçteki çöpü al (yoksa en yakını), çöp atana tıkla; fare karakteri yürütmez |

@@ -74,6 +74,8 @@ const Input = {
       if (e.code === 'KeyF' && !e.repeat) { if (Home.prompt) Home.action(); else Game.grabNearest(); }
       if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) this.jump(); }
       if (e.code === 'KeyH' && !e.repeat) Game.horn();
+      if (e.code === 'KeyO' && !e.repeat) Settings.toggle();
+      if (e.code === 'Escape' && Settings.isOpen) Settings.close();
       Sfx.init();
     });
     window.addEventListener('keyup', (e) => { this.keys[e.code] = false; });

@@ -87,7 +87,8 @@ const View3D = {
     this.renderer.setSize(w, h, false);
     this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
     this.camera.aspect = w / h;
-    this.camera.fov = w < h ? 72 : 60;
+    const f = (typeof Settings !== 'undefined' && Settings.v) ? Settings.v.fov : 60;
+    this.camera.fov = w < h ? f + 12 : f;
     this.camera.updateProjectionMatrix();
   },
 
@@ -577,12 +578,22 @@ const View3D = {
     }
     const sg = this.sign('🛒 MARKET', 150, 26, { bg: '#e63946' }); sg.position.set(0, H - 16, front + 3.5); g.add(sg);
     g.add(P('box', this.tex('concrete:#cfd3d6', W + 40, 70, 60), W + 40, 3, 70, 0, 1.5, front + 35)); // kaldırım
-    for (let k = 0; k < 3; k++) {                                                                      // alışveriş arabaları
-      const c = new THREE.Group(), st = this.std('#adb5bd', 0.3, 0.8);
-      c.add(P('box', st, 26, 16, 18, 0, 20, 0)); c.add(P('box', st, 2, 14, 18, -14, 30, 0));
-      for (const [x, z] of [[-10, -7], [10, -7], [-10, 7], [10, 7]]) c.add(P('cyl', this.std('#222', 0.9), 2.5, 2, 2.5, x, 3, z));
-      c.position.set(W / 2 - 30 - k * 9, 0, front + 30); g.add(c);
+    // kapının iki yanında çiçek saksıları, sağda bank
+    const pot = this.std('#c9733d', 0.8), soil = this.std('#5b3a29', 1);
+    const flow = ['#ff6b6b', '#ffd166', '#f78fb3', '#ffffff'];
+    for (const sx of [-1, 1]) {
+      const pg = new THREE.Group();
+      pg.add(P('box', pot, 40, 12, 14, 0, 6, 0)); pg.add(P('box', soil, 36, 1, 10, 0, 12.2, 0));
+      for (let k = 0; k < 7; k++) {
+        pg.add(P('sph', this.std('#2d6a4f', 0.9), 4, 4, 4, -15 + k * 5, 14, (k % 2 ? 2 : -2)));
+        pg.add(P('sph', this.std(flow[k % flow.length], 0.6), 2.2, 2.2, 2.2, -15 + k * 5, 17.5, (k % 2 ? 2 : -2)));
+      }
+      pg.position.set(sx * 48, 3, front + 12); g.add(pg);
     }
+    const bench = new THREE.Group(), wd = this.std('#8d5a3b', 0.8), ir = this.std('#343a40', 0.5, 0.6);
+    bench.add(P('box', wd, 44, 2, 12, 0, 10, 0)); bench.add(P('box', wd, 44, 9, 2, 0, 16, -6));
+    for (const x of [-18, 18]) bench.add(P('box', ir, 2, 10, 12, x, 5, 0));
+    bench.position.set(W / 2 - 40, 3, front + 18); g.add(bench);
     const l = this.label(['🛒 Market'], 90, { w: 320, h: 96, size: 58, bg: 'rgba(15,22,30,.8)' });
     l.position.y = H + 70; g.add(l);
     return g;
@@ -1403,6 +1414,7 @@ const View3D = {
   /* ---------- kamera ---------- */
   // fareyle bakış: dx/dy piksel
   look(dx, dy, k = 0.0032) {
+    k *= Settings.lookK(); dy *= Settings.lookY();
     if (!this.active || (Home.inside && this.mode !== 1)) return;
     if (Game.isVehicle()) { this.lookOff = (this.lookOff || 0) + dx * k; this.lookIdle = 0; }
     else this.yaw += dx * k;

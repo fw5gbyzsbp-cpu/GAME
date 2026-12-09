@@ -46,6 +46,7 @@
     <button id="btnShop" title="Menü (E)">📒</button>
     <button id="btnView" title="Kamera (V)">🎥</button>
     <button id="btnSound" title="Ses (M)">🔊</button>
+    <button id="btnSettings" title="Ayarlar (O)">⚙️</button>
     <button id="btnHelp" title="Nasıl oynanır?">❔</button>
   </div>
 
@@ -76,6 +77,12 @@
   <button id="grabBtn" class="touch-btn grab-btn">✋</button>
   <div id="camHint" class="cam-hint">🎥 <b>V</b> ya da 🎥 düğmesi: 3. şahıs → <b>1. şahıs</b> → 2D</div>
 
+  <div id="settings" class="modal hidden">
+    <div class="modal-box settings-box">
+      <h3>⚙️ Ayarlar</h3>
+      <div id="settingsBody"></div>
+    </div>
+  </div>
   <div id="modal" class="modal hidden">
     <div class="modal-box">
       <div id="modalText"></div>
@@ -90,6 +97,7 @@
   <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/settings.js"></script>
   <script src="js/save.js"></script>
   <script src="js/effects.js"></script>
   <script src="js/sprites.js"></script>

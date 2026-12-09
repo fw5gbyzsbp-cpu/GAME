@@ -249,3 +249,17 @@ body.locked .crosshair { display: block; }
 /* koşarken enerji çubuğu nabız gibi atar */
 #enBox.sprint #enFill { background: linear-gradient(90deg, #ff9f1c, #ffbf69); animation: sprintPulse .5s ease-in-out infinite alternate; }
 @keyframes sprintPulse { from { opacity: .7; } to { opacity: 1; } }
+
+/* ayarlar */
+.settings-box { width: min(460px, 94vw); max-height: 88vh; overflow-y: auto; }
+.settings-box h3 { margin: 0 0 6px; }
+.set-sec { margin: 14px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #9fb3c8; text-transform: uppercase; }
+.set-row { display: grid; grid-template-columns: 1fr 150px 48px; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; }
+.set-row input[type=range] { width: 100%; accent-color: #7cff9b; }
+.set-row input[type=checkbox] { grid-column: 2 / 4; justify-self: start; width: 20px; height: 20px; accent-color: #7cff9b; }
+.set-row b { text-align: right; font-variant-numeric: tabular-nums; color: #7cff9b; }
+.set-row .seg { grid-column: 2 / 4; display: flex; gap: 4px; }
+.seg button { flex: 1; padding: 6px 0; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); background: #22303c; color: #cfd8e3; font-weight: 700; cursor: pointer; }
+.seg button.on { background: #2d6a4f; border-color: #7cff9b; color: #fff; }
+.set-note { display: block; color: #8aa0b4; font-size: 12px; margin: -2px 0 4px; }
+.set-btns { display: flex; justify-content: space-between; margin-top: 18px; gap: 10px; }
