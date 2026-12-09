@@ -19,6 +19,7 @@
     let dt = (now - last) / 1000;
     last = now;
     if (dt > 0.05) dt = 0.05; // sekme arkaplandayken büyük sıçramaları engelle
+    Input.edgeLook(dt);
     Game.update(dt);
     Render.draw();
     UI.update(dt);

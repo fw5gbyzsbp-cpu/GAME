@@ -23,31 +23,38 @@ const Input = {
       document.body.classList.toggle('locked', this.locked);
       if (this.locked && !this.lockHintShown) { this.lockHintShown = true; UI.toast('🖱️ Fareyle etrafa bak', 'Tıkla: nişangahtaki çöpü al · Alt ya da Tab: imleci serbest bırak (ayarlar, menü için)'); }
     });
-    document.addEventListener('pointerlockerror', () => {
-      if (!this.lockFailed) UI.toast('🖱️ Bakmak için fareyi basılı tutup sürükle', 'Tıkla: çöp topla');
-      this.lockFailed = true;
-    });
+    document.addEventListener('pointerlockerror', () => { this.lockFail(); });
+    this.lookable = lookable;
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('pointermove', (e) => {
       this.pointerType = e.pointerType;
       if (this.locked) { View3D.look(e.movementX, e.movementY); return; }
-      if (this.drag && this.drag.id === e.pointerId) {
+      // kilit yoksa (ör. sayfa başka bir sayfanın içinde): fareyi oynatmak yeter, basılı tutmaya gerek yok
+      if (this.freeLook() && e.pointerType === 'mouse') {
+        const mx = e.movementX || 0, my = e.movementY || 0;
+        if (Math.abs(mx) < 200 && Math.abs(my) < 200) View3D.look(mx, my);
+      }
+      if (this.drag && this.drag.id === e.pointerId && e.pointerType !== 'mouse') {
         const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
         this.drag.x = e.clientX; this.drag.y = e.clientY;
         this.drag.moved += Math.abs(dx) + Math.abs(dy);
         if (this.drag.moved > 6 && lookable()) { this.drag.look = true; View3D.look(dx, dy, e.pointerType === 'mouse' ? 0.006 : 0.008); }
       }
-      if (!this.drag || !this.drag.look) { this.sx = e.clientX; this.sy = e.clientY; }
+      this.cx = e.clientX; this.cy = e.clientY;
+      if (this.freeLook()) [this.sx, this.sy] = center();
+      else if (!this.drag || !this.drag.look) { this.sx = e.clientX; this.sy = e.clientY; }
       if (e.pointerType === 'mouse') this.inside = true;
     });
     canvas.addEventListener('pointerdown', (e) => {
       Sfx.init();
+      this.lookPaused = false;
       this.pointerType = e.pointerType;
       // masaüstü 3D: ilk tıklama fareyi kilitler (FPS gibi bakış)
       if (e.pointerType === 'mouse' && lookable() && !this.locked && !this.lockFailed && e.button === 0 && canvas.requestPointerLock) {
-        try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { this.lockFailed = true; }); } catch (err) { this.lockFailed = true; }
+        try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => this.lockFail()); } catch (err) { this.lockFail(); }
+        setTimeout(() => { if (!document.pointerLockElement) this.lockFail(); }, 1500); // ne kilit ne hata: serbest bakışa geç
       }
-      if (this.locked) { [this.sx, this.sy] = center(); }
+      if (this.locked || (e.pointerType === 'mouse' && this.lockFailed && lookable())) { [this.sx, this.sy] = center(); }
       else { this.sx = e.clientX; this.sy = e.clientY; this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, look: e.button === 2 }; }
       this.inside = true;
       if (e.button === 2) return; // sağ tık: yalnızca bakış
@@ -78,7 +85,7 @@ const Input = {
         return;
       }
       // Alt / Tab: fareyi serbest bırak (tekrar kilitlemek için oyuna tıkla)
-      if ((e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'Tab') && !e.repeat) { e.preventDefault(); this.unlock(); }
+      if ((e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'Tab') && !e.repeat) { e.preventDefault(); this.unlock(); this.lookPaused = true; }
       if (e.code === 'KeyF' && !e.repeat) { if (Home.prompt) Home.action(); else Game.grabNearest(); }
       if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) this.jump(); }
       if (e.code === 'KeyH' && !e.repeat) Game.horn();
@@ -91,6 +98,27 @@ const Input = {
     this.initTouch();
   },
 
+  lockFail() {
+    if (!this.lockFailed) UI.toast('🖱️ Fareyle etrafa bak', 'Fareyi oynatman yeter · ekranın kenarına götürürsen dönmeye devam eder · tıkla: çöp topla');
+    this.lockFailed = true;
+  },
+  // serbest bakış: imleç görünür, fare hareketi kamerayı çevirir (menü, ayar ve pencere açıkken kapalı)
+  freeLook() {
+    return !this.locked && this.lockFailed && !this.lookPaused && this.pointerType === 'mouse' && this.inside && this.lookable && this.lookable()
+      && !(UI.modalOpen && UI.modalOpen()) && !Settings.isOpen && !(UI.open && window.innerWidth < 900);
+  },
+  // imleç ekran kenarındaysa dönmeye devam et
+  edgeLook(dt) {
+    const fl = this.freeLook();
+    if (fl !== this.flOn) { this.flOn = fl; document.body.classList.toggle('freelook', fl); }
+    if (!fl) return;
+    const W = window.innerWidth, H = window.innerHeight, E = Math.max(40, W * 0.05);
+    let dx = 0, dy = 0;
+    const x = this.cx ?? W / 2, y = this.cy ?? H / 2;
+    if (x < E) dx = -(1 - x / E); else if (x > W - E) dx = 1 - (W - x) / E;
+    if (y < E * 0.8) dy = -(1 - y / (E * 0.8)); else if (y > H - E * 0.8) dy = 1 - (H - y) / (E * 0.8);
+    if (dx || dy) View3D.look(dx * 900 * dt, dy * 500 * dt);
+  },
   unlock() { if (this.locked && document.exitPointerLock) document.exitPointerLock(); },
 
   // Space: yürürken zıpla, araçtayken korna

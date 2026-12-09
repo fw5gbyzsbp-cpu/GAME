@@ -268,5 +268,9 @@ body.locked .crosshair { display: block; }
 .lock-hint { display: none; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; pointer-events: none;
   background: rgba(15,22,30,.55); color: #cfd8e3; font-size: 12px; padding: 5px 12px; border-radius: 999px; }
 .lock-hint b { color: #ffd166; }
-body.locked .lock-hint { display: block; }
+body.locked .lock-hint, body.freelook .lock-hint { display: block; }
 body.touch .lock-hint { display: none !important; }
+
+/* serbest bakış (kilit yok): oyun alanında imleç gizli, ortada nişangah */
+body.freelook #game { cursor: none; }
+body.freelook .crosshair { display: block; }

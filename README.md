@@ -15,6 +15,7 @@ Saf **Vanilla JS** + 3D için gömülü **Three.js** (js/lib/three.min.js, r149)
 | Fare (3D) | Etrafa bak: oyuna tıkla → fare kilitlenir (Esc bırakır); kilit yoksa basılı tutup sürükle / sağ tık sürükle; telefonda ekranı sürükle |
 | WASD / ok tuşları | Baktığın yöne göre yürü: W ileri, S geri, A/D yana, WA/WD çapraz (2D: ekran yönleri) |
 | Space | Zıpla (kamyondayken korna) |
+| Fare | 3D'de etrafa bakar. Tarayıcı fareyi kilitleyemezse (ör. sayfa başka bir sayfanın içinde) basılı tutmaya gerek yok: fareyi oynatmak yeter, imleç ekran kenarındaysa dönmeye devam eder. Menü, ayar ve pencereler açıkken normal imleç olur |
 | Alt / Tab | Fare kilitliyken imleci serbest bırakır (ayarlara, menüye tıklamak için); tekrar kilitlemek için oyuna tıkla. Onay pencerelerinde F/Enter = evet, Esc = vazgeç |
 | O / ⚙️ | Ayarlar: genel ses, yağmur sesi, grafik kalitesi (Düşük/Orta/Yüksek), parlaklık (gama), görüş açısı (FOV), fare hassasiyeti, Y eksenini ters çevirme. Tarayıcıda saklanır |
 | Shift (basılı) | Koş: ~1.6 kat hızlı ama enerji 4 kat hızlı biter; enerji %12'nin altındaysa koşamazsın (telefonda joystick'i sonuna kadar it) |
