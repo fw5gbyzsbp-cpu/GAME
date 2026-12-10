@@ -48,13 +48,12 @@ const UI = {
       Sfx.init();
       const id = b.dataset.id;
       // ekipman, yükseltme, kozmetik ve ev yalnızca Market'te alınır
-      if (['upg', 'equip', 'cos', 'home', 'wear'].includes(b.dataset.act) && !Home.atMarket() && !(b.dataset.act === 'cos' && Game.S.cos.owned.includes(id))) {
+      if (['upg', 'equip', 'cos', 'wear'].includes(b.dataset.act) && !Home.atMarket() && !(b.dataset.act === 'cos' && Game.S.cos.owned.includes(id))) {
         Sfx.error();
         this.toast('🛒 Önce Markete git', 'Mini haritada 🛒 · istasyonun batısında. Kapıda F ile gir.');
         return;
       }
       switch (b.dataset.act) {
-        case 'home': Home.buyHome(); break;
         case 'wear': Wear.buy(id); break;
         case 'upg': Game.buyUpgrade(id); break;
         case 'equip': Game.buyEquipment(+id); break;
@@ -106,6 +105,33 @@ const UI = {
     this.el.tabs.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
     this.forceRefresh();
   },
+  // Emlak Ofisi: ev ilanları (yalnızca ofisin kapısında)
+  openEmlak() {
+    const S = Game.S, pick = a => a[Math.floor(Math.random() * a.length)];
+    const hello = S.home >= HOMES.length - 1 ? 'Villanız hayırlı olsun! Daha iyisi yok, siz zirvedesiniz 👑'
+      : pick(['Hoş geldiniz! Size uygun birkaç ilanım var 🏡', 'Buyurun, hangi evi gezmek istersiniz?', 'Tam size göre bir yer var, bakın! 🔑']);
+    let html = `<h3>🏢 Emlak Ofisi</h3><div class="emlak-hello">🧑‍💼 <i>“${hello}”</i></div><div class="emlak-list">`;
+    HOMES.forEach((hm, i) => {
+      const owned = i <= S.home, next = i === S.home + 1, can = next && S.money >= hm.cost;
+      const tag = i === S.home ? '<span class="tag on">Yaşıyorsun</span>' : owned ? '<span class="tag">Sahip</span>' : '';
+      const btn = owned ? '' : next
+        ? `<button class="buy blue" data-emlak="${i}" ${can ? '' : 'disabled'}>${money(hm.cost)}</button>`
+        : `<button class="buy" disabled>🔒 ${money(hm.cost)}</button>`;
+      html += `<div class="card ${i === S.home ? 'active' : ''} ${can ? 'can' : ''} ${!owned && !next ? 'locked' : ''}">
+        <div class="icon">${hm.icon}</div>
+        <div class="info"><div class="name">${hm.name} ${tag}</div><div class="desc">${hm.desc}</div>
+        <div class="stat">Uyuyunca ${Math.round(hm.rested / 60 * 10) / 10} dk Dinç · çöpler +%${Math.round(hm.bonus * 100)}${hm.kitchen ? ' · ☕ mutfak' : ''}</div></div>${btn}</div>`;
+    });
+    html += '</div><small>Bir sonraki evi alabilirsin; eski evin satılır, yenisine taşınırsın. Ev prestijde kaybolmaz.</small>';
+    this.confirm(html, null, 'Kapat');
+    this.el.modalNo.classList.add('hidden');
+    this.el.modal.classList.add('emlak');
+    this.el.modalText.querySelectorAll('[data-emlak]').forEach(b => b.addEventListener('click', () => {
+      Home.buyHome(); this.closeModal();
+      setTimeout(() => this.toast('🔑 Anahtarlar sende!', 'Emlakçı: “Güle güle oturun!” · Mini haritada 🏠'), 2700);
+    }));
+  },
+
   // Market kapısında F: alışveriş panelini aç
   openMarket() {
     Input.unlock();
@@ -156,7 +182,7 @@ const UI = {
     this.modalYes = onYes;
     this.el.modal.classList.remove('hidden');
   },
-  closeModal() { this.el.modal.classList.add('hidden'); this.modalYes = null; },
+  closeModal() { this.el.modal.classList.add('hidden'); this.el.modal.classList.remove('emlak'); this.modalYes = null; },
   modalOpen() { return !this.el.modal.classList.contains('hidden'); },
 
   showHelp() {
@@ -380,23 +406,7 @@ const UI = {
     const S = Game.S;
     let key = `e${S.eqTier}|h${S.home}|${Home.atMarket() ? 'M' : 'm'}`;
     let html = this.marketNote();
-    // Evin
-    html += '<div class="sec-title">🏡 Evin</div>';
-    HOMES.forEach((hm, i) => {
-      const owned = i <= S.home, next = i === S.home + 1, can = next && S.money >= hm.cost;
-      key += can ? '1' : '0';
-      const tag = i === S.home ? '<span class="tag on">Yaşıyorsun</span>' : owned ? '<span class="tag">Sahip</span>' : '';
-      const btn = owned ? '' : next
-        ? `<button class="buy blue" data-act="home" ${can ? '' : 'disabled'}>${money(hm.cost)}</button>`
-        : `<button class="buy" disabled>🔒 ${money(hm.cost)}</button>`;
-      html += `<div class="card ${i === S.home ? 'active' : ''} ${can ? 'can' : ''} ${!owned && !next ? 'locked' : ''}">
-        <div class="icon">${hm.icon}</div>
-        <div class="info">
-          <div class="name">${hm.name} ${tag}</div>
-          <div class="desc">${hm.desc}</div>
-          <div class="stat">Uyuyunca ${Math.round(hm.rested / 60 * 10) / 10} dk Dinç · çöpler +%${Math.round(hm.bonus * 100)}${hm.kitchen ? ' · ☕ mutfak' : ''}</div>
-        </div>${btn}</div>`;
-    });
+    html += `<div class="note">🏡 Ev artık <b>🏢 Emlak Ofisi</b>'nden alınıyor (istasyonun güneydoğusu, mini haritada 🏢).</div>`;
     html += '<div class="sec-title">Ekipman Seviyeleri</div>';
     EQUIPMENT.forEach((eq, i) => {
       const owned = i <= S.eqTier, next = i === S.eqTier + 1, can = next && S.money >= eq.cost;

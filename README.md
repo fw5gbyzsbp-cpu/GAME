@@ -59,7 +59,7 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
 - **Tıklayarak başla**: Maşa ile çöpleri tek tek tıklayarak toplarsın. **Otomatik Toplama** yükseltmesi ($60) ve El Arabası ile sonrası otomatik toplar.
 - **Sokakta karşılaşma**: bir sakin önüne çıkarsa durur, sana döner, el sallayıp başının üstünde baloncukla bir şey söyler (hava, saat, yağmur, kamyon, çocuklar için farklı cümleler), sonra etrafından dolaşıp yoluna devam eder. Bir engele takılan sakin kendine yeni yol bulur.
 - **Mahalle sakinleri**: etrafta dolaşan insanlar yere çöp atar (başlarında ❗). Yaklaşıp tıklarsan / Space: uyarırsın, çöpü sana x2 değerle verir ve 1 dk çöp atmaz.
-- **Market içi**: Market kapısında F ile içeri girilir. Kasiyer, kuyumcu ve reyon görevlisi var; her seferinde farklı görünümlü müşteriler kapıdan girip rafları gezer, kasada öder ve çıkar (en fazla 6, otomatik kapı açılır); girince ve yaklaşınca başlarında konuşma baloncuğuyla selam verirler. Raflar, içecek dolapları, 🛒 Kasa (alışveriş paneli: Ekipman/Ev, Geliştir, Otomasyon, Giyim) ve 💍 Kuyumcu (değerli eşyaları sat).
+- **Market içi**: Market kapısında F ile içeri girilir. Kasiyer, kuyumcu ve reyon görevlisi var; her seferinde farklı görünümlü müşteriler kapıdan girip rafları gezer, kasada öder ve çıkar (en fazla 6, otomatik kapı açılır); girince ve yaklaşınca başlarında konuşma baloncuğuyla selam verirler. Raflar, içecek dolapları, 🛒 Kasa (alışveriş paneli: Ekipman, Geliştir, Otomasyon, Giyim) ve 💍 Kuyumcu (değerli eşyaları sat).
 - **Komşular**: Kenardaki evlerin kapısında F ile kapı çalınır. Kapının önünde siyah poşet varsa komşu çöplerini verir (çantaya uçar, bazen bahşiş). Poşetler birkaç dakikada yenilenir; gece kimse kapıyı açmaz.
 - **Şemsiye** (☂️ Aksesuar, $250): yağmurda ıslanmayı %65 azaltır; yağmurlukla tamamen kuru kalırsın. Sokaktaki insanların çoğu da yağmurda şemsiye açar.
 - **Değerli eşyalar**: Çöplerden ara sıra 🪙 Eski Para, 💍 Yüzük, 📿 Kolye, ⌚ Saat, 💎 Pırlanta çıkar (sokakta %0.6, komşu poşetlerinde %7). Çantada saklanır, Kuyumcu'da satılır.
@@ -79,7 +79,7 @@ js/main.js        Başlatma + requestAnimationFrame döngüsü
 - **Gün / gece & hava durumu**: bir gün 5 dakika. Gece ekran kararır, kamyon farları, istasyon ve tesis ışıkları aydınlatır;
   gece nadir çöp x2.5 daha sık ve tüm çöpler %25 daha değerli. Yağmurda yol tutuşu düşer (kolay drift), çöpler %50 daha hızlı doğar;
   fırtınada şimşek çakar ve gök gürler.
-- **Barakadan villaya**: oyuna barakada uyanarak başlarsın. Marketten Küçük Ev ($1.5K) → Müstakil Ev ($25K) → Villa ($500K) alınır;
+- **Barakadan villaya**: oyuna barakada uyanarak başlarsın. 🏢 Emlak Ofisi'nden (istasyonun güneydoğusu, kapıda F) Küçük Ev ($1.5K) → Müstakil Ev ($25K) → Villa ($500K) alınır;
   her ev daha uzun/güçlü Dinç bonusu verir, Küçük Ev'den itibaren mutfakta kahve var. Ev prestijde kaybolmaz. Evlerin içinde tavan var (1. şahısta görünür).
 - **Market** (istasyonun batısı): ekipman, yükseltme, kozmetik ve ev yalnızca burada satın alınır (kapıda F). Panel her yerden açılıp göz atılabilir.
 - **Giyim** (Market): Güneş Şapkası / Kafa Lambası, Yağmurluk / Termal Mont, İş Eldiveni, Koşu Ayakkabısı / Su Geçirmez Bot, Büyük Sırt Çantası.

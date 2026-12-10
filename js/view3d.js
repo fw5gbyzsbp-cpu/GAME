@@ -573,6 +573,42 @@ const View3D = {
     return g;
   },
 
+  // EMLAK OFİSİ: iki katlı ofis, vitrinde ev ilanları, bahçede SATILIK tabelası
+  makeEmlak() {
+    const e = emlakPos(), g = new THREE.Group(), W = EMLAK.W, D = EMLAK.D, H = EMLAK.H, P = (...a) => this.part(...a);
+    g.position.set(e.x, 0, e.y);
+    const front = D / 2;
+    g.add(this.block(W, H, D, 'concrete:#e3e6e8', 50, this.tex('roof', W, D, 80)));
+    g.add(P('box', this.std('#1d3557', 0.6), W + 6, 8, D + 6, 0, H + 4, 0));                        // saçak
+    g.add(P('box', this.std('#1d3557', 0.6), W + 2, 4, 2, 0, 46, front + 1));                         // kat bandı
+    const glass = this.std('#9cd3f0', 0.08, 0.3, { emissive: '#ffe8b0', emissiveIntensity: 0.05 });
+    g.add(P('box', glass, W - 50, 36, 2, 0, 22, front + 1));                                           // vitrin
+    for (const x of [-W / 2 + 25, -20, 20, W / 2 - 25]) g.add(P('box', this.std('#343a40', 0.4, 0.6), 3, 38, 3, x, 22, front + 2));
+    g.add(P('box', this.tex('wood', 30, 40, 40, { color: '#5a3420' }), 30, 40, 3, 0, 20, front + 2.5)); // kapı
+    g.add(P('box', this.std('#d4a017', 0.3, 0.8), 1.2, 4, 1.2, 10, 20, front + 4.5));                  // kapı kolu
+    // vitrindeki ilanlar (küçük ev resimli kartlar)
+    const cards = ['#ffd166', '#a8dadc', '#f4a261', '#b7e4c7'];
+    for (let k = 0; k < 4; k++) {
+      const x = (k < 2 ? -W / 2 + 40 + k * 26 : W / 2 - 66 + (k - 2) * 26);
+      g.add(P('box', this.std('#ffffff', 0.7), 20, 24, 0.6, x, 24, front + 2.3));
+      g.add(P('box', this.std(cards[k], 0.7), 14, 9, 0.7, x, 27, front + 2.5));
+      g.add(P('box', this.std('#e63946', 0.7), 14, 2, 0.7, x, 17, front + 2.5));
+    }
+    // üst kat pencereleri
+    for (const x of [-55, 0, 55]) g.add(P('box', this.glass(), 30, 22, 1.5, x, 66, front + 1));
+    const sg = this.sign('🏢 EMLAK OFİSİ', 130, 20, { bg: '#1d3557' }); sg.position.set(0, 52 + 10, front + 3.5); sg.position.y = 54; g.add(sg);
+    sg.position.y = H - 4; sg.position.z = front + 3.5;
+    // bahçede SATILIK tabelası
+    const post = this.std('#6b4f3a', 0.8);
+    g.add(P('box', post, 2, 34, 2, W / 2 + 26, 17, front + 30));
+    g.add(P('box', post, 26, 2, 2, W / 2 + 15, 33, front + 30));
+    const sat = this.sign('SATILIK', 26, 14, { bg: '#e63946' }); sat.position.set(W / 2 + 15, 24, front + 31.2); g.add(sat);
+    g.add(P('box', this.tex('concrete:#cfd3d6', W + 30, 60, 60), W + 30, 3, 50, 0, 1.5, front + 25)); // kaldırım
+    const l = this.label(['🏢 Emlak'], 85, { w: 320, h: 96, size: 58, bg: 'rgba(15,22,30,.8)' });
+    l.position.y = H + 60; g.add(l);
+    return g;
+  },
+
   // MARKET: geniş vitrin camları, çizgili tente, alışveriş arabaları
   makeMarket() {
     const m = marketPos(), g = new THREE.Group(), W = MARKET.W, D = MARKET.D, H = MARKET.H, P = (...a) => this.part(...a);
@@ -1321,6 +1357,7 @@ const View3D = {
     this.buildBags();
     grp.add(this.makeMyHome());
     grp.add(this.makeMarket());
+    grp.add(this.makeEmlak());
     // sahil: su yüzeyi
     if (z.deco === 'beach') {
       const wl = Math.max(0, z.spawnTop - 40);

@@ -18,7 +18,7 @@ const World = {
     const away = (x, y, m) => Math.hypot(x - STATION.x, y - STATION.y) > m;
     const HP = this.home = homePos(zone);
     const nearHome = (x, y, m) => Math.hypot(x - HP.x, y - HP.y) < m;
-    const MPx = marketPos().x, MPy = marketPos().y;
+    const MPx = marketPos().x, MPy = marketPos().y, EPx = emlakPos().x, EPy = emlakPos().y;
     const D = { flat: [], tall: [] };
     const blockers = [];
     const place = (minDist, r, tries = 30) => {
@@ -28,6 +28,7 @@ const World = {
         if (this.onRoad(x, y, r)) continue;
         if (nearHome(x, y, 380 + r)) continue;
         if (Math.hypot(x - MPx, y - MPy) < 300 + r) continue;
+        if (Math.hypot(x - EPx, y - EPy) < 240 + r) continue;
         if (blockers.some(b => Math.hypot(b.x - x, b.y - y) < b.r + r + 30)) continue;
         return [x, y];
       }
@@ -104,6 +105,9 @@ const World = {
     // market
     const MP = this.market = marketPos();
     for (let x = -MARKET.W / 2 + 70; x <= MARKET.W / 2 - 70 + 1; x += (MARKET.W - 140) / 2) blockers.push({ x: MP.x + x, y: MP.y, r: 82 });
+    // emlak ofisi
+    const EP = this.emlak = emlakPos();
+    for (const x of [-45, 45]) blockers.push({ x: EP.x + x, y: EP.y, r: 64 });
     this.deco = D;
     this.blockers = blockers.filter(b => b.r > 0);
     this.buildRing(zone, idx);

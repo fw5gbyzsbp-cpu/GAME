@@ -113,6 +113,15 @@ const Render = {
     ctx.font = '900 24px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText('🛒 MARKET', 0, 0); ctx.fillStyle = '#fff'; ctx.fillText('🛒 MARKET', 0, 0);
     ctx.restore();
+    // emlak ofisi
+    { const e = emlakPos(), EW = EMLAK.W, ED = EMLAK.D;
+      ctx.save(); ctx.translate(e.x, e.y);
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-EW / 2 + 7, -ED / 2 + 7, EW, ED);
+      ctx.fillStyle = '#e9ecef'; ctx.fillRect(-EW / 2, -ED / 2, EW, ED);
+      ctx.fillStyle = '#1d3557'; ctx.fillRect(-EW / 2, ED / 2 - 12, EW, 12);
+      ctx.font = '900 20px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText('🏢 EMLAK', 0, 0); ctx.fillStyle = '#fff'; ctx.fillText('🏢 EMLAK', 0, 0);
+      ctx.restore(); }
   },
 
   drawSleep(ctx) {
@@ -761,6 +770,7 @@ const Render = {
     ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('🏠', x + hp.x * k, y + hp.y * k);
     { const mp = marketPos(); ctx.fillText('🛒', x + mp.x * k, y + mp.y * k); }
+    { const ep = emlakPos(); ctx.fillText('🏢', x + ep.x * k, y + ep.y * k); }
     ctx.fillStyle = '#4cc9f0';
     for (const d of G.drones) { circle(ctx, x + d.x * k, y + d.y * k, 2); ctx.fill(); }
     ctx.fillStyle = '#f4a261';

@@ -243,6 +243,10 @@ function homeBlockers(hp, tier) {
 /* ---------------- Market: tüm alışveriş burada ---------------- */
 const MARKET = { W: 270, D: 160, H: 105 };
 function marketPos() { return { x: WORLD.w / 2 - 640, y: WORLD.h / 2 - 160 }; }
+// EMLAK OFİSİ: ev alınan yer (istasyonun güneydoğusunda)
+const EMLAK = { W: 180, D: 120, H: 88 };
+function emlakPos() { return { x: WORLD.w / 2 + 640, y: WORLD.h / 2 + 400 }; }
+function emlakDoor() { const m = emlakPos(); return { x: m.x, y: m.y + EMLAK.D / 2 + 20 }; }
 function marketDoor() { const m = marketPos(); return { x: m.x, y: m.y + MARKET.D / 2 + 20 }; }
 
 /* ---------------- Mahalle sakinleri ---------------- */

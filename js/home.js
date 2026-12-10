@@ -79,6 +79,11 @@ const Home = {
 
   // Market'in içinde misin? (alışveriş paneli yalnızca burada)
   atMarket() { return this.inside && this.where === 'market'; },
+  nearEmlakDoor() {
+    if (this.inside) return false;
+    const d = emlakDoor(), p = Game.player;
+    return Math.hypot(p.x - d.x, p.y - d.y) < (Game.isVehicle() ? 140 : 80);
+  },
   nearMarketDoor() {
     if (this.inside) return false;
     const d = marketDoor(), p = Game.player;
@@ -224,6 +229,7 @@ const Home = {
       const d = this.door();
       if (Math.hypot(p.x - d.x, p.y - d.y) < (G.isVehicle() ? 110 : 70)) pr = { id: 'enter', text: `${this.tier().icon} İçeri gir` };
       else if (this.nearMarketDoor()) pr = { id: 'market', text: '🛒 Markete gir' };
+      else if (this.nearEmlakDoor()) pr = { id: 'emlak', text: '🏢 Emlak Ofisi: ev al' };
       else { const h = this.nearHouse(); if (h) pr = { id: 'knock', text: h.ready ? '🚪 Kapıyı çal (poşet var!)' : '🚪 Kapıyı çal', h }; }
     }
     this.prompt = pr;
@@ -240,6 +246,7 @@ const Home = {
       case 'sleep': return this.sleep();
       case 'coffee': return this.coffee();
       case 'market': return this.enterMarket();
+      case 'emlak': Sfx.door(); return UI.openEmlak();
       case 'shop': Sfx.click(); this.npcSay('cashier', this.pick(['Buyur, bak bakalım 🛒', 'Ne istersen var!', 'Seç bakalım, ben buradayım'])); UI.openMarket(); return;
       case 'sell': return this.sellValuables();
       case 'knock': return this.knock(this.prompt.h);
@@ -257,7 +264,7 @@ const Home = {
     Sfx.door();
     View3D.snapNext = true;
     G.fade = 1;
-    UI.toast(`${this.tier().icon} ${this.tier().name}`, this.tier().kitchen ? 'Yatağa git: uyu · Mutfak: kahve · Kapı: çık' : 'Yatağa git: uyu · Kapı: çık · Markette daha iyi bir ev al');
+    UI.toast(`${this.tier().icon} ${this.tier().name}`, this.tier().kitchen ? 'Yatağa git: uyu · Mutfak: kahve · Kapı: çık' : 'Yatağa git: uyu · Kapı: çık · 🏢 Emlak Ofisi\'nden daha iyi bir ev al');
   },
 
   // yeni oyun: barakanda uyanırsın
@@ -268,7 +275,7 @@ const Home = {
     const sp = this.spots().bed, p = Game.player;
     p.x = sp.x + 30; p.y = sp.y + 90; p.angle = Math.PI / 2;
     View3D.snapNext = true;
-    setTimeout(() => UI.toast('🛖 Barakanda uyandın', 'WASD: yürü · kapıda F: dışarı çık · çöp topla, para biriktir, Marketten daha iyi bir ev al!'), 900);
+    setTimeout(() => UI.toast('🛖 Barakanda uyandın', 'WASD: yürü · kapıda F: dışarı çık · çöp topla, para biriktir, 🏢 Emlak Ofisi\'nden daha iyi bir ev al!'), 900);
   },
 
   pick(a) { return a[Math.floor(Math.random() * a.length)]; },

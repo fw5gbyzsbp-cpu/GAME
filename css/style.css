@@ -274,3 +274,8 @@ body.touch .lock-hint { display: none !important; }
 /* serbest bakış (kilit yok): oyun alanında imleç gizli, ortada nişangah */
 body.freelook #game { cursor: none; }
 body.freelook .crosshair { display: block; }
+
+/* emlak ofisi penceresi */
+.modal.emlak .modal-box { width: min(520px, 94vw); max-height: 88vh; overflow-y: auto; }
+.emlak-hello { background: rgba(255,255,255,.06); border-radius: 10px; padding: 8px 10px; margin: 4px 0 10px; color: #dfe7ef; }
+.emlak-list .card { margin-bottom: 8px; }
